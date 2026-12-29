@@ -1,0 +1,68 @@
+name: "variant_qc"
+description: Compute Ti/Tv, variant-class, per-sample het/hom and novel-proportion QC metrics from a VCF
+keywords:
+  - vcf
+  - qc
+  - ti-tv
+  - novelty
+  - genotype
+tools:
+  - "python":
+      description: "Python programming language"
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/"
+      licence: ["PSF"]
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'joint_germline' ]
+    - vcf:
+        type: file
+        description: Annotated or filtered VCF file
+        pattern: "*.{vcf,vcf.gz}"
+output:
+  json:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+      - "*.variant_qc.json":
+          type: file
+          description: Machine-readable variant QC metrics
+          pattern: "*.variant_qc.json"
+  markdown:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+      - "*.variant_qc.md":
+          type: file
+          description: Human-readable variant QC summary
+          pattern: "*.variant_qc.md"
+  versions_python:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "wes-wgs-germline-pipeline contributors"
+maintainers:
+  - "wes-wgs-germline-pipeline contributors"

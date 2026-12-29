@@ -1,0 +1,37 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_pipeline {
+    name "Tiny WGS BWA-MEM2"
+    script "../../main.nf"
+    tag "pipeline"
+
+    test("--step predict --aligner bwa-mem2 --build_index") {
+        when {
+            params {
+                step          = 'predict'
+                aligner       = 'bwa-mem2'
+                build_index   = true
+                input         = "${projectDir}/tests/fixtures/tiny_wgs/samplesheet.csv"
+                assay         = 'wgs'
+                fasta         = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa"
+                fai           = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai"
+                dict          = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.dict"
+                skip_vep      = true
+                skip_variant_filter = true
+                skip_clinical = false
+                outdir        = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.success
+            assert file("$outputDir/variants/normalized/joint_germline.norm.vcf.gz").exists()
+            assert !file("$outputDir/variants/filtered/joint_germline.filtered.vcf.gz").exists()
+            assert file("$outputDir/qc/coverage/S1.coverage_qc.json").exists()
+            def vcf = new java.util.zip.GZIPInputStream(new FileInputStream("$outputDir/variants/normalized/joint_germline.norm.vcf.gz"))
+                .withReader { reader -> reader.readLines().findAll { line -> !line.startsWith('#') } }
+            assert vcf.size() == 2
+            assert vcf[0].startsWith('chr1\t20001\t')
+            assert vcf[1].startsWith('chr1\t80001\t')
+        }
+    }
+}

@@ -1,0 +1,5 @@
+# 示例列格式：请从 gnomAD/本地注释导出真实数据后替换，不要使用示例数值做临床判断
+gene	pli	loeuf	lof_intolerant
+GENE_EXAMPLE_1	0.95	0.30	true
+GENE_EXAMPLE_2	0.20	0.80	false
+GENE_EXAMPLE_3	0.50	0.55	false

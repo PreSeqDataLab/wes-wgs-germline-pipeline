@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PreSeqDataLab/wes-wgs-germline-pipeline/main/nextflow_schema.json",
+  "title": "wes-wgs-germline-pipeline parameters",
+  "description": "Parameters for the germline WES/WGS pipeline (predict mode).",
+  "type": "object",
+  "$defs": {
+    "input_options": {
+      "title": "Input options",
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string",
+          "enum": [
+            "predict"
+          ],
+          "default": "predict",
+          "description": "Pipeline stage to run. Only predict is currently supported."
+        },
+        "input": {
+          "type": "string",
+          "format": "file-path",
+          "description": "FASTQ samplesheet CSV for --step predict."
+        },
+        "assay": {
+          "type": "string",
+          "enum": [
+            "wes",
+            "wgs"
+          ],
+          "description": "Assay type for the run."
+        },
+        "outdir": {
+          "type": "string",
+          "default": "results",
+          "description": "Publish output directory."
+        },
+        "publish_dir_mode": {
+          "type": "string",
+          "default": "copy",
+          "enum": [
+            "symlink",
+            "rellink",
+            "link",
+            "copy",
+            "copyNoFollow",
+            "move"
+          ],
+          "description": "Method used to publish output files to --outdir."
+        },
+        "skip_vep": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip VEP annotation (useful for benchmarking raw calls)."
+        },
+        "skip_variant_filter": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip GATK4 VariantFiltration hard filtering (useful for benchmarking raw calls or supplying pre-filtered VCF)."
+        },
+        "publish_alignments": {
+          "type": "boolean",
+          "default": false,
+          "description": "Publish final coordinate-sorted BAM/BAI (after MarkDuplicates/BQSR) to <outdir>/alignments for IGV or reuse."
+        },
+        "skip_clinical": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip the clinical interpretation layer (useful for benchmarking raw calls)."
+        }
+      }
+    },
+    "reference_options": {
+      "title": "Reference and annotation resources",
+      "type": "object",
+      "properties": {
+        "fasta": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Reference FASTA (e.g. GRCh38)."
+        },
+        "fai": {
+          "type": "string",
+          "format": "file-path",
+          "description": "FASTA index (.fai)."
+        },
+        "dict": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Sequence dictionary (.dict)."
+        },
+        "bwa_index": {
+          "type": "string",
+          "description": "Directory containing BWA index files (*.amb,*.ann,*.bwt,*.pac,*.sa)."
+        },
+        "target_bed": {
+          "type": "string",
+          "format": "file-path",
+          "description": "WES target BED; required for --assay wes."
+        },
+        "bait_bed": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional capture bait/probe BED for Picard CollectHsMetrics; defaults to --target_bed."
+        },
+        "intervals": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional calling intervals for HaplotypeCaller/joint genotyping."
+        },
+        "dbsnp": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional dbSNP VCF for BQSR/calling annotation."
+        },
+        "dbsnp_tbi": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional dbSNP index."
+        },
+        "genome": {
+          "type": "string",
+          "default": "GRCh38"
+        },
+        "vep_cache": {
+          "type": "string",
+          "description": "Ensembl VEP cache directory (mutually optional with vep_gtf)."
+        },
+        "vep_cache_version": {
+          "type": "integer",
+          "default": 116
+        },
+        "vep_gtf": {
+          "type": "string",
+          "format": "file-path",
+          "description": "GTF for VEP --gtf mode (for custom/unsupported references)."
+        },
+        "vep_gtf_tbi": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Tabix index for vep_gtf."
+        },
+        "aligner": {
+          "type": "string",
+          "default": "bwa-mem",
+          "enum": [
+            "bwa-mem",
+            "bwa-mem2"
+          ],
+          "description": "Read aligner to use for --step predict."
+        },
+        "bwa_mem2_index": {
+          "type": "string",
+          "description": "Directory containing BWA-MEM2 index files (*.amb,*.ann,*.bwt.2bit.64,*.0123,*.pac)."
+        },
+        "build_index": {
+          "type": "boolean",
+          "default": false,
+          "description": "Build BWA/BWA-MEM2 index from --fasta when no prebuilt index directory is supplied."
+        },
+        "run_bqsr": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable GATK4 BaseRecalibrator + ApplyBQSR (requires --dbsnp/--dbsnp_tbi known sites)."
+        },
+        "known_indels": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional known indels VCF for BQSR (requires --known_indels_tbi)."
+        },
+        "known_indels_tbi": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional known indels VCF index."
+        }
+      }
+    },
+    "coverage_options": {
+      "title": "Coverage QC thresholds",
+      "type": "object",
+      "description": "Optional threshold overrides for bin/coverage_qc.py; unset values use the script defaults.",
+      "properties": {
+        "coverage_target_mean_depth": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minimum WES target mean depth (default 80)."
+        },
+        "coverage_target_breadth_20x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum WES fraction of target bases at >=20x (default 0.95)."
+        },
+        "coverage_target_breadth_30x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum WES fraction of target bases at >=30x (default 0.80)."
+        },
+        "coverage_on_target_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum WES on-target aligned-base fraction (default 0.60)."
+        },
+        "coverage_max_low_coverage_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Maximum WES fraction of target bases in regions below 10x (default 0.05)."
+        },
+        "coverage_global_mean_depth": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minimum WGS global mean depth (default 25)."
+        },
+        "coverage_global_breadth_20x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum WGS fraction of bases at >=20x (default 0.85)."
+        },
+        "coverage_global_breadth_10x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum WGS fraction of bases at >=10x (default 0.95)."
+        }
+      }
+    },
+    "clinical_options": {
+      "title": "Clinical interpretation options",
+      "type": "object",
+      "properties": {
+        "panel": {
+          "type": "string",
+          "format": "file-path"
+        },
+        "gene_constraint": {
+          "type": "string",
+          "format": "file-path",
+          "description": "TSV with gene, pli, loeuf, lof_intolerant columns."
+        },
+        "max_af": {
+          "type": "number",
+          "default": 0.01,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "min_dp": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 0
+        },
+        "min_gq": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 0
+        },
+        "min_parent_dp": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 0
+        },
+        "min_parent_gq": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 0
+        },
+        "de_novo_max_dp": {
+          "type": "integer",
+          "default": 120,
+          "minimum": 0,
+          "description": "Maximum child/parent depth for a confident de novo call."
+        },
+        "de_novo_min_ab": {
+          "type": "number",
+          "default": 0.3,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum child ALT allele balance (AD-based) for a confident de novo call."
+        },
+        "de_novo_max_ab": {
+          "type": "number",
+          "default": 0.7,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Maximum child ALT allele balance (AD-based) for a confident de novo call."
+        },
+        "keep_de_novo_failed": {
+          "type": "boolean",
+          "default": false,
+          "description": "Retain de novo candidates that fail the DP/GQ/AB/parent-ALT-reads heuristic QC filter."
+        },
+        "min_qual": {
+          "type": "number",
+          "default": 20.0
+        },
+        "keep_synonymous": {
+          "type": "boolean",
+          "default": false
+        },
+        "keep_noncoding": {
+          "type": "boolean",
+          "default": false
+        },
+        "allow_filtered": {
+          "type": "boolean",
+          "default": false
+        },
+        "confirmed_parentage": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "optional_analyses": {
+      "title": "Optional analyses",
+      "type": "object",
+      "properties": {
+        "run_sv": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run Manta germline SV calling plus SV_QC summary (--step predict; WES requires sv_bed and sv_bed_tbi)."
+        },
+        "sv_bed": {
+          "type": "string",
+          "format": "file-path",
+          "description": "bgzip-compressed, tabix-indexed target BED for Manta --callRegions in WES mode."
+        },
+        "sv_bed_tbi": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Tabix index for sv_bed."
+        },
+        "run_peddy": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run Peddy sample identity / relatedness / sex check."
+        },
+        "peddy_sites": {
+          "type": "string",
+          "format": "file-path"
+        }
+      }
+    },
+    "report_options": {
+      "title": "Report options",
+      "type": "object",
+      "properties": {
+        "report_title": {
+          "type": "string",
+          "default": "Germline WES/WGS Clinical Report",
+          "description": "Title shown in the clinical HTML/Markdown report."
+        },
+        "report_demo": {
+          "type": "boolean",
+          "default": false,
+          "description": "Mark the report as synthetic/demo content."
+        },
+        "report_generated_at": {
+          "type": "string",
+          "description": "Fixed report timestamp (ISO-8601) for reproducible reports."
+        },
+        "report_extra_args": {
+          "type": "string",
+          "default": "",
+          "description": "Additional command-line arguments passed to the clinical report script."
+        },
+        "multiqc_title": {
+          "type": "string",
+          "description": "Optional title for the MultiQC report."
+        }
+      }
+    },
+    "cli_options": {
+      "title": "CLI and run options",
+      "type": "object",
+      "properties": {
+        "help": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the short help message and exit."
+        },
+        "help_full": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the full help message and exit."
+        },
+        "show_hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include hidden parameters in the help message."
+        },
+        "version": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the pipeline version and exit."
+        },
+        "validate_params": {
+          "type": "boolean",
+          "default": true,
+          "description": "Validate parameters against nextflow_schema.json before running."
+        },
+        "monochrome_logs": {
+          "type": "boolean",
+          "default": false,
+          "description": "Disable ANSI colour codes in log output."
+        },
+        "trace_report_suffix": {
+          "type": "string",
+          "description": "Timestamp suffix for execution report, trace, timeline, DAG and provenance files."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/input_options"
+    },
+    {
+      "$ref": "#/$defs/reference_options"
+    },
+    {
+      "$ref": "#/$defs/coverage_options"
+    },
+    {
+      "$ref": "#/$defs/clinical_options"
+    },
+    {
+      "$ref": "#/$defs/optional_analyses"
+    },
+    {
+      "$ref": "#/$defs/report_options"
+    },
+    {
+      "$ref": "#/$defs/cli_options"
+    }
+  ]
+}

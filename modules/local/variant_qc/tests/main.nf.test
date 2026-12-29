@@ -1,0 +1,53 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_process {
+    name "Test Process VARIANT_QC"
+    script "../main.nf"
+    process "VARIANT_QC"
+    tag "modules_local"
+
+    test("VARIANT_QC - demo VCF") {
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'demo' ],
+                    file("${projectDir}/tests/fixtures/demo.vcf")
+                ])
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.json[0][1]).exists()
+            assert file(process.out.markdown[0][1]).exists()
+            def qc = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            assert qc.filter_policy == 'PASS_only'
+            assert qc.metrics.records_total == 11
+            assert qc.metrics.records_evaluated == 10
+            assert qc.metrics.records_excluded_by_filter == 1
+            assert qc.metrics.snv_count == 9
+            assert qc.samples.CHILD.het == 8
+            assert qc.samples.CHILD.hom_alt == 1
+        }
+    }
+
+    test("VARIANT_QC - stub") {
+        when {
+            options "-stub"
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'demo' ],
+                    file("${projectDir}/tests/fixtures/demo.vcf")
+                ])
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.json[0][1]).exists()
+            assert file(process.out.markdown[0][1]).exists()
+        }
+    }
+}

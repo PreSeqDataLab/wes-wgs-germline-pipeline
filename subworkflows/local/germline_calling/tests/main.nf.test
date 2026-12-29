@@ -1,0 +1,47 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_workflow {
+    name "Test Workflow GERMLINE_CALLING"
+    script "../main.nf"
+    workflow "GERMLINE_CALLING"
+    tag "subworkflows"
+
+    test("GERMLINE_CALLING - tiny BAM") {
+        when {
+            params {
+                skip_vep = true
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id: 'S1', sample: 'S1', family_id: 'S1', sex: 'XY', status: 'unknown', assay: 'wgs', single_end: false ],
+                    file("${projectDir}/tests/fixtures/tiny_wgs/S1_md.bam"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/S1_md.bai")
+                ])
+                input[1] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa") ])
+                input[2] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai") ])
+                input[3] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.dict") ])
+                input[4] = channel.value([ [:], [] ])
+                input[5] = channel.value([ [:], [] ])
+                input[6] = channel.value(file("${projectDir}/tests/fixtures/tiny_wgs/tiny_targets.bed"))
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.normalized.size() == 1
+            assert workflow.out.filtered.size() == 1
+            assert workflow.out.annotated.size() == 1
+            assert workflow.out.gvcf.size() == 1
+            assert file(workflow.out.normalized[0][1]).exists()
+            def vcf = new java.util.zip.GZIPInputStream(new FileInputStream(workflow.out.normalized[0][1]))
+                .withReader { reader -> reader.readLines().findAll { line -> !line.startsWith('#') } }
+            assert vcf.size() == 2
+            def filteredVcf = new java.util.zip.GZIPInputStream(new FileInputStream(workflow.out.filtered[0][1]))
+                .withReader { reader -> reader.readLines().findAll { line -> !line.startsWith('#') } }
+            assert filteredVcf.size() == 2
+            assert filteredVcf[0].split('\t')[6] == 'PASS'
+            assert filteredVcf[1].split('\t')[6] == 'snpFilter'
+        }
+    }
+}

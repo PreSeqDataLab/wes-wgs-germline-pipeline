@@ -1,0 +1,83 @@
+name: "coverage_qc"
+description: Summarise WES/WGS coverage QC from mosdepth and Picard HsMetrics outputs into per-sample JSON
+keywords:
+  - coverage
+  - qc
+  - mosdepth
+  - wes
+  - wgs
+tools:
+  - "python":
+      description: "Python programming language"
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/"
+      licence: ["PSF"]
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'sample1' ]
+    - mosdepth_summary:
+        type: file
+        description: mosdepth summary.txt
+        pattern: "*.summary.txt"
+    - global_dist:
+        type: file
+        description: Optional mosdepth global.dist.txt
+        pattern: "*.global.dist.txt"
+    - regions_bed:
+        type: file
+        description: Optional mosdepth regions.bed.gz for WES
+        pattern: "*.regions.bed.gz"
+    - hsmetrics:
+        type: file
+        description: Optional Picard CollectHsMetrics coverage metrics
+        pattern: "*.coverage_metrics"
+    - target_bed:
+        type: file
+        description: Optional target BED file
+        pattern: "*.bed"
+  - - assay:
+        type: string
+        description: Assay type (wes or wgs)
+output:
+  json:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+      - "*.coverage_qc.json":
+          type: file
+          description: Per-sample coverage QC JSON
+          pattern: "*.coverage_qc.json"
+  all_json:
+    - "*.coverage_qc.json":
+        type: file
+        description: All coverage QC JSON files
+        pattern: "*.coverage_qc.json"
+  versions_python:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "wes-wgs-germline-pipeline contributors"
+maintainers:
+  - "wes-wgs-germline-pipeline contributors"

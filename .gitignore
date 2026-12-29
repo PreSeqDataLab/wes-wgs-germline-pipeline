@@ -1,0 +1,20 @@
+.nextflow/
+.nextflow.log*
+work/
+results/
+.nf-test/
+.nf-test.log*
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+.venv/
+.pixi/
+*.egg-info/
+node_modules/
+.DS_Store
+# 测试数据与 Nextflow 分析结果（体积大，不纳入 Git）
+test_data/
+
+# 本地参考源码与备份目录（不纳入 Git）
+source/

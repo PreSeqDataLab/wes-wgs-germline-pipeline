@@ -1,0 +1,67 @@
+name: "sv_qc"
+description: Summarise structural variant type, size-bin, filter and genotype QC metrics from an SV VCF
+keywords:
+  - vcf
+  - qc
+  - structural variant
+  - manta
+tools:
+  - "python":
+      description: "Python programming language"
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/"
+      licence: ["PSF"]
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'S1' ]
+    - vcf:
+        type: file
+        description: Structural variant VCF file (e.g. Manta diploid SV VCF)
+        pattern: "*.{vcf,vcf.gz}"
+output:
+  json:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+      - "*.sv_qc.json":
+          type: file
+          description: Machine-readable SV QC metrics
+          pattern: "*.sv_qc.json"
+  markdown:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+      - "*.sv_qc.md":
+          type: file
+          description: Human-readable SV QC summary
+          pattern: "*.sv_qc.md"
+  versions_python:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "wes-wgs-germline-pipeline contributors"
+maintainers:
+  - "wes-wgs-germline-pipeline contributors"

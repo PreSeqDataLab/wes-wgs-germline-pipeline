@@ -1,0 +1,52 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_pipeline {
+    name "Tiny WGS full pipeline"
+    script "../../main.nf"
+    tag "pipeline"
+
+    test("--step predict --aligner bwa-mem") {
+        when {
+            params {
+                step         = 'predict'
+                input        = "${projectDir}/tests/fixtures/tiny_wgs/samplesheet.csv"
+                assay        = 'wgs'
+                fasta        = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa"
+                fai          = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai"
+                dict         = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.dict"
+                bwa_index    = "${projectDir}/tests/fixtures/tiny_wgs/bwa_index"
+                publish_alignments = true
+                skip_vep     = true
+                skip_clinical = false
+                outdir       = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.success
+            assert file("$outputDir/variants/normalized/joint_germline.norm.vcf.gz").exists()
+            assert file("$outputDir/variants/filtered/joint_germline.filtered.vcf.gz").exists()
+            assert file("$outputDir/variants/filtered/joint_germline.filtered.vcf.gz.tbi").exists()
+            assert file("$outputDir/qc/coverage/S1.coverage_qc.json").exists()
+            assert file("$outputDir/alignments/S1_md.bam").exists()
+            assert file("$outputDir/alignments/S1_md.bai").exists()
+            assert file("$outputDir/variants/qc/joint_germline.variant_qc.json").exists()
+            assert file("$outputDir/variants/qc/joint_germline.variant_qc.md").exists()
+            assert file("$outputDir/clinical/report/clinical.report.html").exists()
+            def qc = new groovy.json.JsonSlurper().parse(file("$outputDir/qc/coverage/S1.coverage_qc.json"))
+            assert qc.sample == 'S1'
+            assert qc.assay == 'wgs'
+            assert qc.metrics.global_mean_depth > 0
+            assert qc.thresholds.global_mean_depth == 25.0
+            def vcf = new java.util.zip.GZIPInputStream(new FileInputStream("$outputDir/variants/normalized/joint_germline.norm.vcf.gz"))
+                .withReader { reader -> reader.readLines().findAll { line -> !line.startsWith('#') } }
+            assert vcf.size() == 2
+            def filteredVcf = new java.util.zip.GZIPInputStream(new FileInputStream("$outputDir/variants/filtered/joint_germline.filtered.vcf.gz"))
+                .withReader { reader -> reader.readLines().findAll { line -> !line.startsWith('#') } }
+            assert filteredVcf.size() == 2
+            assert filteredVcf[0].split('\t')[6] == 'PASS'
+            assert filteredVcf[1].split('\t')[6] == 'snpFilter'
+            assert file("$outputDir/pipeline_info/software_versions.yml").exists()
+            assert file("$outputDir/pipeline_info/nf_core_wes-wgs-germline-pipeline_software_mqc_versions.yml").exists()
+        }
+    }
+}

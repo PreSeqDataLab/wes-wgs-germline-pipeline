@@ -1,0 +1,23 @@
+{
+  "input_variants": "clinical.clinical_candidates.tsv",
+  "n_variants": 7,
+  "class_counts": {
+    "Pathogenic": 3,
+    "Uncertain significance": 4
+  },
+  "evidence_counts": {
+    "PVS1": 3,
+    "PM6": 2,
+    "PM2": 5,
+    "PP3": 6
+  },
+  "constraint_sources": [
+    "constraint.tsv"
+  ],
+  "n_constraint_genes": 6,
+  "confirmed_parentage": false,
+  "disclaimer": "Research/educational prioritisation only. This is a simplified, transparent ACMG/AMP-style heuristic and is NOT a clinical ACMG classification. Clinical interpretation requires a certified clinical geneticist, phenotype/HPO review, manual evidence curation, validated assay performance, and orthogonal confirmation.",
+  "outputs": {
+    "acmg_variants": "./clinical.acmg_variants.tsv"
+  }
+}

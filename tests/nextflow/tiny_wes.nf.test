@@ -1,0 +1,39 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_pipeline {
+    name "Tiny WES full pipeline"
+    script "../../main.nf"
+    tag "pipeline"
+
+    test("--step predict --assay wes") {
+        when {
+            params {
+                step          = 'predict'
+                input         = "${projectDir}/tests/fixtures/tiny_wgs/samplesheet_wes.csv"
+                assay         = 'wes'
+                target_bed    = "${projectDir}/tests/fixtures/tiny_wgs/tiny_targets.bed"
+                bait_bed      = "${projectDir}/tests/fixtures/tiny_wgs/tiny_baits.bed"
+                coverage_target_mean_depth = 150
+                fasta         = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa"
+                fai           = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai"
+                dict          = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.dict"
+                bwa_index     = "${projectDir}/tests/fixtures/tiny_wgs/bwa_index"
+                skip_vep      = true
+                skip_clinical = false
+                outdir        = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.success
+            assert file("$outputDir/qc/coverage/S1.coverage_qc.json").exists()
+            assert file("$outputDir/qc/markduplicates/S1_md.bam.metrics").exists()
+            assert file("$outputDir/qc/hsmetrics/S1.CollectHsMetrics.coverage_metrics").exists()
+            assert file("$outputDir/variants/normalized/joint_germline.norm.vcf.gz").exists()
+            def qc = new groovy.json.JsonSlurper().parse(file("$outputDir/qc/coverage/S1.coverage_qc.json"))
+            assert qc.assay == 'wes'
+            assert qc.metrics.target_mean_depth != null
+            assert qc.thresholds.target_mean_depth == 150.0
+            assert file("$outputDir/pipeline_info/software_versions.yml").exists()
+        }
+    }
+}

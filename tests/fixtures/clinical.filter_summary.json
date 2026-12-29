@@ -1,0 +1,44 @@
+{
+  "input_vcf": "demo.vcf",
+  "ped": "demo.ped",
+  "panel": "panel.txt",
+  "panel_size": 9,
+  "thresholds": {
+    "max_af": 0.01,
+    "min_dp": 10,
+    "min_gq": 20,
+    "min_parent_dp": 10,
+    "min_qual": 20.0,
+    "allow_filtered": false,
+    "keep_synonymous": false,
+    "keep_noncoding": false,
+    "keep_symbolic": false
+  },
+  "total_vcf_records": 11,
+  "total_alt_alleles": 11,
+  "candidate_rows": 7,
+  "exclusions": {
+    "common_variant": 1,
+    "consequence_excluded": 1,
+    "filtered_out": 1,
+    "not_in_panel": 1
+  },
+  "row_flags": {
+    "af_very_rare": 4,
+    "clinvar_pathogenic": 3,
+    "de_novo": 2,
+    "lof": 3,
+    "af_missing": 2
+  },
+  "inheritance_classes": {
+    "de_novo": 2,
+    "autosomal_recessive_homozygous": 1,
+    "compound_het_biparental": 2,
+    "inherited_unaffected_parent": 1,
+    "x_linked_maternal_carrier": 1
+  },
+  "family_notes": [],
+  "outputs": {
+    "clinical_candidates": "./clinical.clinical_candidates.tsv"
+  }
+}

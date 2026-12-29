@@ -1,0 +1,48 @@
+name: "genome_bed"
+description: Write a whole-genome BED file from a FASTA .fai index
+keywords:
+  - bed
+  - genome
+  - intervals
+tools:
+  - "python":
+      description: "Python programming language"
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/"
+      licence: ["PSF"]
+input:
+  - - fai:
+        type: file
+        description: FASTA index file
+        pattern: "*.fai"
+output:
+  bed:
+    - "genome.bed":
+        type: file
+        description: Whole-genome BED file
+        pattern: "genome.bed"
+  versions_python:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "wes-wgs-germline-pipeline contributors"
+maintainers:
+  - "wes-wgs-germline-pipeline contributors"

@@ -1,0 +1,5 @@
+# 示例基因面板：每行一个 HUGO 基因符号（不区分大小写）
+# 实际使用时请替换为实验室/临床 panel 的真实基因列表
+GENE_EXAMPLE_1
+GENE_EXAMPLE_2
+GENE_EXAMPLE_3

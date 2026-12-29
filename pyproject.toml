@@ -1,0 +1,65 @@
+[project]
+name = "wes-wgs-germline-pipeline"
+version = "1.0.0"
+description = "Clinical-oriented germline WES/WGS pipeline built on nf-core components"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+pythonpath = ["bin"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 115
+target-version = "py312"
+extend-exclude = ["modules/nf-core", "subworkflows/nf-core"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"bin/*.py" = ["E402"]
+
+# --- Pixi configuration ---------------------------------------------------
+[tool.pixi.workspace]
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64", "osx-arm64"]
+
+[tool.pixi.dependencies]
+python = ">=3.12"
+
+[tool.pixi.feature.test.dependencies]
+pytest = "==9.2.0"
+ruff = "==0.17.8"
+prek = "==0.6.1"
+
+[tool.pixi.feature.pipeline.dependencies]
+python = "3.12.*"
+bwa = "==0.7.19"
+bwa-mem2 = "==2.3"
+bcftools = "==1.24"
+fastp = "==1.3.7"
+fastqc = "==0.13.0"
+gatk4 = "==4.6.2.0"
+htslib = "==1.23.1"
+mosdepth = "==0.3.14"
+multiqc = "==1.35"
+picard = "==3.4.0"
+samtools = "==1.23.1"
+nf-test = "==0.9.5"
+
+[tool.pixi.environments]
+default = { solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
+pipeline = { features = ["pipeline"] }
+
+[tool.pixi.tasks]
+lint = { cmd = "ruff check bin tests", default-environment = "test" }
+format = { cmd = "ruff format bin tests", default-environment = "test" }
+test = { cmd = "pytest tests/", default-environment = "test" }
+hooks = { cmd = "prek run --all-files", default-environment = "test" }
+nextflow-lint = "nextflow lint ."
+check-versions = { cmd = "python scripts/check_tool_versions.py --strict", default-environment = "test" }
+nextflow-test = { cmd = "nextflow run . -profile test --outdir results/ci", default-environment = "pipeline" }
+nf-test = { cmd = "nf-test test", default-environment = "pipeline" }

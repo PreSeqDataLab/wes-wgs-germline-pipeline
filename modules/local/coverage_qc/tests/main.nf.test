@@ -1,0 +1,56 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_process {
+    name "Test Process COVERAGE_QC"
+    script "../main.nf"
+    process "COVERAGE_QC"
+    tag "modules_local"
+
+    test("COVERAGE_QC - WES fixture") {
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'CHILD' ],
+                    file("${projectDir}/tests/fixtures/wes_summary.txt"),
+                    [],
+                    [],
+                    file("${projectDir}/tests/fixtures/hsmetrics_CHILD.txt"),
+                    file("${projectDir}/tests/fixtures/targets.bed")
+                ])
+                input[1] = 'wes'
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.json[0][1]).exists()
+            def qc = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            assert qc.sample == 'CHILD'
+            assert qc.assay == 'wes'
+        }
+    }
+
+    test("COVERAGE_QC - stub") {
+        when {
+            options "-stub"
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'CHILD' ],
+                    file("${projectDir}/tests/fixtures/wes_summary.txt"),
+                    [],
+                    [],
+                    file("${projectDir}/tests/fixtures/hsmetrics_CHILD.txt"),
+                    file("${projectDir}/tests/fixtures/targets.bed")
+                ])
+                input[1] = 'wes'
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.json[0][1]).exists()
+        }
+    }
+}

@@ -1,0 +1,48 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_process {
+    name "Test Process VALIDATE_SAMPLESHEET"
+    script "../main.nf"
+    process "VALIDATE_SAMPLESHEET"
+    tag "modules_local"
+
+    test("VALIDATE_SAMPLESHEET - tiny WGS") {
+        when {
+            process {
+                """
+                input[0] = file("${projectDir}/tests/fixtures/tiny_wgs/samplesheet.csv")
+                input[1] = 'wgs'
+                input[2] = file("${projectDir}/tests/fixtures/targets.bed")
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.samplesheet[0]).exists()
+            assert file(process.out.ped[0]).exists()
+            assert file(process.out.summary[0]).exists()
+            def summary = new groovy.json.JsonSlurper().parse(file(process.out.summary[0]))
+            assert summary.ok == true
+            assert summary.n_samples == 1
+        }
+    }
+
+    test("VALIDATE_SAMPLESHEET - stub") {
+        when {
+            options "-stub"
+            process {
+                """
+                input[0] = file("${projectDir}/tests/fixtures/tiny_wgs/samplesheet.csv")
+                input[1] = 'wgs'
+                input[2] = file("${projectDir}/tests/fixtures/targets.bed")
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.samplesheet[0]).exists()
+            assert file(process.out.ped[0]).exists()
+            assert file(process.out.summary[0]).exists()
+        }
+    }
+}

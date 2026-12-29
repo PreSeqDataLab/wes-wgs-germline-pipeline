@@ -1,0 +1,50 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_process {
+    name "Test Process ACMG_CLASSIFY"
+    script "../main.nf"
+    process "ACMG_CLASSIFY"
+    tag "modules_local"
+
+    test("ACMG_CLASSIFY - demo candidates") {
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'clinical_case' ],
+                    file("${projectDir}/tests/fixtures/clinical.clinical_candidates.tsv")
+                ])
+                input[1] = file("${projectDir}/tests/fixtures/constraint.tsv")
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.variants[0][1]).exists()
+            assert file(process.out.summary[0][1]).exists()
+            def summary = new groovy.json.JsonSlurper().parse(file(process.out.summary[0][1]))
+            assert summary.n_variants == 7
+            assert summary.class_counts['Pathogenic'] == 3
+        }
+    }
+
+    test("ACMG_CLASSIFY - stub") {
+        when {
+            options "-stub"
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'clinical_case' ],
+                    file("${projectDir}/tests/fixtures/clinical.clinical_candidates.tsv")
+                ])
+                input[1] = file("${projectDir}/tests/fixtures/constraint.tsv")
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.variants[0][1]).exists()
+            assert file(process.out.summary[0][1]).exists()
+        }
+    }
+}

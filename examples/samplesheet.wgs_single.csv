@@ -1,0 +1,2 @@
+sample,fastq_1,fastq_2,assay,sex,status,family_id,mother_id,father_id,panel
+WGS01,/path/to/fastq/WGS01/WGS01_R1.fastq.gz,/path/to/fastq/WGS01/WGS01_R2.fastq.gz,wgs,XY,affected,WGS01,,,

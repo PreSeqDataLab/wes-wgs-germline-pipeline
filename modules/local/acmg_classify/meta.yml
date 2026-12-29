@@ -1,0 +1,71 @@
+name: "acmg_classify"
+description: Apply transparent ACMG/AMP-style evidence classification to candidate variants
+keywords:
+  - acmg
+  - classification
+  - clinical
+  - tsv
+tools:
+  - "python":
+      description: "Python programming language"
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/"
+      licence: ["PSF"]
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'clinical_case' ]
+    - variants:
+        type: file
+        description: Candidate variants TSV from family_inheritance_filter
+        pattern: "*.clinical_candidates.tsv"
+  - - constraint:
+        type: file
+        description: Optional gene constraint TSV with gene, pli, loeuf and lof_intolerant columns
+        pattern: "*.tsv"
+output:
+  variants:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+      - "*.acmg_variants.tsv":
+          type: file
+          description: Classified variant TSV
+          pattern: "*.acmg_variants.tsv"
+  summary:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+      - "*.acmg_summary.json":
+          type: file
+          description: JSON summary of ACMG-style classifications
+          pattern: "*.acmg_summary.json"
+  versions_python:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "wes-wgs-germline-pipeline contributors"
+maintainers:
+  - "wes-wgs-germline-pipeline contributors"

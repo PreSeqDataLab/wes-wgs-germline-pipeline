@@ -1,0 +1,16 @@
+##fileformat=VCFv4.2
+##source=germline-wes-wgs-pipeline-synthetic-sv-demo
+##INFO=<ID=SVTYPE,Number=1,Type=String,Description="Type of structural variant">
+##INFO=<ID=END,Number=1,Type=Integer,Description="End position of the variant">
+##INFO=<ID=SVLEN,Number=.,Type=Integer,Description="Difference in length between REF and ALT alleles">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##contig=<ID=chr1,length=248956422>
+##contig=<ID=chr2,length=242193529>
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	S1
+chr1	10000	MantaDEL:1	N	<DEL>	999	PASS	SVTYPE=DEL;END=14000;SVLEN=-4000	GT	0/1
+chr1	20000	MantaDEL:2	N	<DEL>	500	LowQual	SVTYPE=DEL;END=21000;SVLEN=-1000	GT	0/1
+chr1	30000	MantaDUP:1	N	<DUP>	900	PASS	SVTYPE=DUP;END=45000;SVLEN=15000	GT	1/1
+chr1	60000	MantaINV:1	N	<INV>	800	PASS	SVTYPE=INV;END=90000;SVLEN=30000	GT	0/1
+chr1	120000	MantaBND:1	N	N[chr2:500[	700	PASS	SVTYPE=BND	GT	0/1
+chr1	200000	MantaINS:1	N	<INS>	600	PASS	SVTYPE=INS;SVLEN=250	GT	0/1
+chr2	500	MantaINS:2	A	ATCG	550	PASS	.	GT	0/1

@@ -1,0 +1,85 @@
+{
+  "sample": "FATHER",
+  "assay": "wes",
+  "status": "fail",
+  "metrics": {
+    "global_mean_depth": 112.3,
+    "global_breadth_1x": 0.999,
+    "global_breadth_10x": 0.992,
+    "global_breadth_20x": 0.985,
+    "global_breadth_30x": 0.87,
+    "target_mean_depth": 104.0,
+    "target_median_region_depth": 117.0,
+    "target_breadth_20x": 0.955,
+    "target_breadth_30x": 0.78,
+    "n_target_regions": 20,
+    "low_coverage_fraction": 0.05,
+    "regions_below_10x_fraction": 0.05,
+    "on_target_rate": 0.58
+  },
+  "thresholds": {
+    "target_mean_depth": 80.0,
+    "target_breadth_20x": 0.95,
+    "target_breadth_30x": 0.8,
+    "on_target_rate": 0.6,
+    "max_low_coverage_fraction": 0.05
+  },
+  "checks": [
+    {
+      "name": "target_mean_depth",
+      "value": 104.0,
+      "threshold": 80.0,
+      "operator": ">=",
+      "pass": true
+    },
+    {
+      "name": "target_breadth_20x",
+      "value": 0.955,
+      "threshold": 0.95,
+      "operator": ">=",
+      "pass": true
+    },
+    {
+      "name": "target_breadth_30x",
+      "value": 0.78,
+      "threshold": 0.8,
+      "operator": ">=",
+      "pass": false
+    },
+    {
+      "name": "on_target_rate",
+      "value": 0.58,
+      "threshold": 0.6,
+      "operator": ">=",
+      "pass": false
+    },
+    {
+      "name": "low_coverage_fraction",
+      "value": 0.05,
+      "threshold": 0.05,
+      "operator": "<=",
+      "pass": true
+    }
+  ],
+  "missing_metrics": [],
+  "notes": [],
+  "inputs": {
+    "mosdepth_summary": "wes_summary.txt",
+    "global_dist": null,
+    "regions": "wes_regions.bed.gz",
+    "hsmetrics": "hsmetrics_FATHER.txt",
+    "target_bed": "targets.bed"
+  },
+  "hsmetrics_selected": {
+    "MEAN_TARGET_COVERAGE": 104.0,
+    "MEDIAN_TARGET_COVERAGE": 105.0,
+    "PCT_TARGET_BASES_10X": 0.98,
+    "PCT_TARGET_BASES_20X": 0.955,
+    "PCT_TARGET_BASES_30X": 0.78,
+    "PCT_SELECTED_BASES": 0.62,
+    "ON_TARGET_BASES": 551000000.0,
+    "PF_BASES_ALIGNED": 950000000.0,
+    "ON_TARGET_RATE": 0.58,
+    "FOLD_80_BASE_PENALTY": 1.48
+  }
+}

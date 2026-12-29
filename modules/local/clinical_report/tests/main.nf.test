@@ -1,0 +1,71 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_process {
+    name "Test Process CLINICAL_REPORT"
+    script "../main.nf"
+    process "CLINICAL_REPORT"
+    tag "modules_local"
+
+    test("CLINICAL_REPORT - demo outputs") {
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'clinical_case' ],
+                    file("${projectDir}/tests/fixtures/clinical.acmg_variants.tsv")
+                ])
+                input[1] = file("${projectDir}/tests/fixtures/demo_samplesheet.csv")
+                input[2] = file("${projectDir}/tests/fixtures/demo.ped")
+                input[3] = file("${projectDir}/tests/fixtures/clinical.filter_summary.json")
+                input[4] = file("${projectDir}/tests/fixtures/clinical.acmg_summary.json")
+                input[5] = [
+                    file("${projectDir}/tests/fixtures/coverage/CHILD.coverage_qc.json"),
+                    file("${projectDir}/tests/fixtures/coverage/FATHER.coverage_qc.json"),
+                    file("${projectDir}/tests/fixtures/coverage/MOTHER.coverage_qc.json")
+                ]
+                input[6] = 'wes'
+                input[7] = 'Test Report'
+                input[8] = ''
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.html[0]).exists()
+            assert file(process.out.markdown[0]).exists()
+            assert file(process.out.data[0]).exists()
+        }
+    }
+
+    test("CLINICAL_REPORT - stub") {
+        when {
+            options "-stub"
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'clinical_case' ],
+                    file("${projectDir}/tests/fixtures/clinical.acmg_variants.tsv")
+                ])
+                input[1] = file("${projectDir}/tests/fixtures/demo_samplesheet.csv")
+                input[2] = file("${projectDir}/tests/fixtures/demo.ped")
+                input[3] = file("${projectDir}/tests/fixtures/clinical.filter_summary.json")
+                input[4] = file("${projectDir}/tests/fixtures/clinical.acmg_summary.json")
+                input[5] = [
+                    file("${projectDir}/tests/fixtures/coverage/CHILD.coverage_qc.json"),
+                    file("${projectDir}/tests/fixtures/coverage/FATHER.coverage_qc.json"),
+                    file("${projectDir}/tests/fixtures/coverage/MOTHER.coverage_qc.json")
+                ]
+                input[6] = 'wes'
+                input[7] = 'Test Report'
+                input[8] = ''
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.html[0]).exists()
+            assert file(process.out.markdown[0]).exists()
+            assert file(process.out.data[0]).exists()
+        }
+    }
+}

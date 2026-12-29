@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PreSeqDataLab/wes-wgs-germline-pipeline/main/assets/schema_input.json",
+  "title": "wes-wgs-germline-pipeline samplesheet schema",
+  "description": "Samplesheet for germline WES/WGS trio or singleton analysis. FASTQ paths must be absolute (Nextflow runs validation inside a task working directory); the validator writes absolute paths to the validated sheet.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "sample": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+$",
+        "meta": ["sample", "id"],
+        "errorMessage": "Sample ID must be unique and contain only letters, digits, _, . or -"
+      },
+      "fastq_1": {
+        "type": "string",
+        "format": "file-path",
+        "exists": true,
+        "pattern": "^\\S+\\.(fastq|fq)(\\.gz)?$",
+        "errorMessage": "R1 FASTQ path is required and must end in .fastq.gz or .fq.gz"
+      },
+      "fastq_2": {
+        "type": "string",
+        "format": "file-path",
+        "exists": true,
+        "pattern": "^\\S+\\.(fastq|fq)(\\.gz)?$",
+        "errorMessage": "R2 FASTQ path is required and must end in .fastq.gz or .fq.gz"
+      },
+      "assay": {
+        "type": "string",
+        "enum": ["wes", "wgs"],
+        "meta": ["assay"],
+        "errorMessage": "assay must be 'wes' or 'wgs' (one assay per run)"
+      },
+      "sex": {
+        "type": "string",
+        "enum": ["XX", "XY", "NA"],
+        "default": "NA",
+        "meta": ["sex"],
+        "errorMessage": "sex must be XX, XY or NA (aliases female/male/F/M accepted by the validator)"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["affected", "unaffected", "unknown"],
+        "default": "unknown",
+        "meta": ["status"],
+        "errorMessage": "status must be affected, unaffected or unknown"
+      },
+      "family_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+$",
+        "meta": ["family_id"],
+        "errorMessage": "family_id is required when parent IDs are provided; defaults to the sample ID"
+      },
+      "mother_id": {
+        "type": "string",
+        "meta": ["mother_id"],
+        "errorMessage": "mother_id must match another sample in the same family"
+      },
+      "father_id": {
+        "type": "string",
+        "meta": ["father_id"],
+        "errorMessage": "father_id must match another sample in the same family"
+      },
+      "panel": {
+        "type": "string",
+        "meta": ["panel"],
+        "description": "Optional gene panel name; informational in v1 (use --panel for actual filtering)"
+      }
+    },
+    "required": ["sample", "fastq_1", "fastq_2", "assay", "sex", "status"]
+  }
+}

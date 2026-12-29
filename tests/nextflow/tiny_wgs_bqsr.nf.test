@@ -1,0 +1,39 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_pipeline {
+    name "Tiny WGS BQSR"
+    script "../../main.nf"
+    tag "pipeline"
+
+    test("--step predict --run_bqsr") {
+        when {
+            params {
+                step          = 'predict'
+                input         = "${projectDir}/tests/fixtures/tiny_wgs/samplesheet.csv"
+                assay         = 'wgs'
+                fasta         = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa"
+                fai           = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai"
+                dict          = "${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.dict"
+                bwa_index     = "${projectDir}/tests/fixtures/tiny_wgs/bwa_index"
+                run_bqsr      = true
+                publish_alignments = true
+                dbsnp         = "${projectDir}/tests/fixtures/tiny_wgs/known_sites.vcf.gz"
+                dbsnp_tbi     = "${projectDir}/tests/fixtures/tiny_wgs/known_sites.vcf.gz.tbi"
+                skip_vep      = true
+                skip_clinical = false
+                outdir        = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.success
+            assert file("$outputDir/qc/bqsr/S1.table").exists()
+            assert file("$outputDir/alignments/S1.bam").exists()
+            assert file("$outputDir/alignments/S1.bam.bai").exists()
+            assert file("$outputDir/variants/normalized/joint_germline.norm.vcf.gz").exists()
+            assert file("$outputDir/clinical/report/clinical.report.html").exists()
+            def vcf = new java.util.zip.GZIPInputStream(new FileInputStream("$outputDir/variants/normalized/joint_germline.norm.vcf.gz"))
+                .withReader { reader -> reader.readLines().findAll { line -> !line.startsWith('#') } }
+            assert vcf.size() == 2
+        }
+    }
+}

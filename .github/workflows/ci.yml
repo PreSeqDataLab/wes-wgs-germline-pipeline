@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Pixi
+        uses: prefix-dev/setup-pixi@v0.8.8
+        with:
+          pixi-version: v0.80.0
+          environments: test
+          locked: true
+
+      - name: Python lint
+        run: pixi run lint
+
+      - name: Unit tests
+        run: pixi run test
+
+      - name: Tool version baseline check
+        run: pixi run check-versions
+
+      - name: Pre-commit hooks
+        run: pixi run hooks
+
+  nextflow:
+    name: Nextflow lint and nf-tests (${{ matrix.nextflow }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        nextflow: ["25.10.0", "26.10.8"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Pixi
+        uses: prefix-dev/setup-pixi@v0.8.8
+        with:
+          pixi-version: v0.80.0
+          environments: test
+          locked: true
+
+      - name: Set up Nextflow
+        uses: nf-core/setup-nextflow@v2
+        with:
+          version: ${{ matrix.nextflow }}
+
+      - name: Nextflow lint
+        run: pixi run nextflow-lint
+
+      - name: Install pipeline environment for nf-test
+        run: pixi install -e pipeline --frozen
+
+      - name: Predict pipeline smoke test (tiny_wgs synthetic fixtures)
+        run: pixi run nextflow-test
+
+      - name: Nextflow nf-tests (CI snapshot mode)
+        run: pixi run nf-test --ci
+
+  container-smoke:
+    name: Docker profile smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Nextflow
+        uses: nf-core/setup-nextflow@v2
+        with:
+          version: "26.10.8"
+
+      - name: Run predict pipeline smoke test in Docker
+        run: nextflow run main.nf -profile test,docker --outdir results/ci_docker
+
+      - name: Check pipeline_info outputs
+        run: |
+          test -f results/ci_docker/pipeline_info/software_versions.yml
+          test -d results/ci_docker/clinical/report

@@ -1,0 +1,97 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_workflow {
+    name "Test Workflow ALIGNMENT_QC"
+    script "../main.nf"
+    workflow "ALIGNMENT_QC"
+    tag "subworkflows"
+
+    test("ALIGNMENT_QC - tiny WGS") {
+        when {
+            params {
+                assay     = 'wgs'
+                aligner   = 'bwa-mem'
+                run_bqsr  = false
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id: 'S1', sample: 'S1', family_id: 'S1', sex: 'XY', status: 'unknown', assay: 'wgs', single_end: false ],
+                    [ file("${projectDir}/tests/fixtures/tiny_wgs/fastq/S1_R1.fastq.gz"), file("${projectDir}/tests/fixtures/tiny_wgs/fastq/S1_R2.fastq.gz") ]
+                ])
+                input[1] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa") ])
+                input[2] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai") ])
+                input[3] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.dict") ])
+                input[4] = channel.value([ [ id: 'bwa_index' ], [
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.amb"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.ann"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.bwt"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.pac"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.sa")
+                ] ])
+                input[5] = channel.value([ [ id: 'targets' ], [] ])
+                input[6] = channel.value([ [ id: 'baits' ], [] ])
+                input[7] = channel.value([ [:], [] ])
+                input[8] = channel.value([ [:], [] ])
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.bam_bai.size() == 1
+            assert workflow.out.coverage_qc.size() == 1
+            assert workflow.out.fastqc_zip[0][1].size() == 2
+            assert workflow.out.fastp_json.size() == 1
+            assert workflow.out.markdup_metrics.size() == 1
+            assert workflow.out.mosdepth_global_txt.size() == 1
+            assert workflow.out.hsmetrics_metrics.size() == 0
+            assert file(workflow.out.coverage_qc[0][1]).exists()
+        }
+    }
+
+    test("ALIGNMENT_QC - two-sample BQSR") {
+        when {
+            params {
+                assay     = 'wgs'
+                aligner   = 'bwa-mem'
+                run_bqsr  = true
+            }
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [ id: 'S1', sample: 'S1', family_id: 'S1', sex: 'XY', status: 'unknown', assay: 'wgs', single_end: false ],
+                        [ file("${projectDir}/tests/fixtures/tiny_wgs/fastq/S1_R1.fastq.gz"), file("${projectDir}/tests/fixtures/tiny_wgs/fastq/S1_R2.fastq.gz") ]
+                    ],
+                    [
+                        [ id: 'S2', sample: 'S2', family_id: 'S2', sex: 'XY', status: 'unknown', assay: 'wgs', single_end: false ],
+                        [ file("${projectDir}/tests/fixtures/tiny_wgs/fastq/S1_R1.fastq.gz"), file("${projectDir}/tests/fixtures/tiny_wgs/fastq/S1_R2.fastq.gz") ]
+                    ]
+                )
+                input[1] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa") ])
+                input[2] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai") ])
+                input[3] = channel.value([ [ id: 'reference' ], file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.dict") ])
+                input[4] = channel.value([ [ id: 'bwa_index' ], [
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.amb"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.ann"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.bwt"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.pac"),
+                    file("${projectDir}/tests/fixtures/tiny_wgs/bwa_index/tiny.fa.sa")
+                ] ])
+                input[5] = channel.value([ [ id: 'targets' ], [] ])
+                input[6] = channel.value([ [ id: 'baits' ], [] ])
+                input[7] = channel.value([ [ id: 'known_sites' ], [ file("${projectDir}/tests/fixtures/tiny_wgs/known_sites.vcf.gz") ] ])
+                input[8] = channel.value([ [ id: 'known_sites' ], [ file("${projectDir}/tests/fixtures/tiny_wgs/known_sites.vcf.gz.tbi") ] ])
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.bam_bai.size() == 2
+            assert workflow.out.bam_bai.collect { entry -> entry[0].id }.sort() == ['S1', 'S2']
+            assert workflow.out.markdup_metrics.size() == 2
+            assert workflow.out.coverage_qc.size() == 2
+            assert workflow.out.coverage_qc.collect { entry -> entry[0].id }.sort() == ['S1', 'S2']
+        }
+    }
+}

@@ -1,0 +1,7 @@
+gene	pli	loeuf	lof_intolerant
+GENE_DE_NOVO	0.99	0.20	true
+GENE_AR	0.98	0.25	true
+GENE_CH	0.20	0.90	false
+GENE_XL	0.99	0.15	true
+GENE_DOM	0.10	0.95	false
+GENE_INFRAME	0.50	0.60	false

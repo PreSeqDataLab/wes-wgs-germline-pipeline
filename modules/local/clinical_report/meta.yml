@@ -1,0 +1,93 @@
+name: "clinical_report"
+description: Render a self-contained HTML and Markdown clinical report from QC, filtering and classification outputs
+keywords:
+  - clinical
+  - report
+  - html
+  - markdown
+tools:
+  - "python":
+      description: "Python programming language"
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/"
+      licence: ["PSF"]
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'clinical_case' ]
+    - acmg_tsv:
+        type: file
+        description: ACMG-style classified variant TSV
+        pattern: "*.acmg_variants.tsv"
+  - - samplesheet:
+        type: file
+        description: Optional validated samplesheet CSV
+        pattern: "*.csv"
+  - - ped:
+        type: file
+        description: Optional family PED file
+        pattern: "*.ped"
+  - - filter_summary:
+        type: file
+        description: Optional family filter summary JSON
+        pattern: "*.filter_summary.json"
+  - - acmg_summary:
+        type: file
+        description: Optional ACMG summary JSON
+        pattern: "*.acmg_summary.json"
+  - - coverage_files:
+        type: file
+        description: Optional list of coverage QC JSON files
+        pattern: "*.coverage_qc.json"
+  - - assay:
+        type: string
+        description: Assay type (wes or wgs)
+  - - title:
+        type: string
+        description: Report title
+  - - extra_args:
+        type: string
+        description: Additional command-line arguments
+output:
+  html:
+    - "clinical.report.html":
+        type: file
+        description: Self-contained HTML report
+        pattern: "clinical.report.html"
+  markdown:
+    - "clinical.report.md":
+        type: file
+        description: Markdown report
+        pattern: "clinical.report.md"
+  data:
+    - "clinical.report_data.json":
+        type: file
+        description: Structured report data JSON
+        pattern: "clinical.report_data.json"
+  versions_python:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "wes-wgs-germline-pipeline contributors"
+maintainers:
+  - "wes-wgs-germline-pipeline contributors"

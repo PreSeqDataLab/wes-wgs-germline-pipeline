@@ -1,0 +1,29 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_workflow {
+    name "Test Workflow INPUT_CHECK"
+    script "../main.nf"
+    workflow "INPUT_CHECK"
+    tag "subworkflows"
+
+    test("INPUT_CHECK - tiny WGS samplesheet") {
+        when {
+            workflow {
+                """
+                input[0] = file("${projectDir}/tests/fixtures/tiny_wgs/samplesheet.csv")
+                input[1] = 'wgs'
+                input[2] = file("${projectDir}/tests/fixtures/targets.bed")
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 1
+            assert workflow.out.reads[0][0].id == 'S1'
+            assert workflow.out.reads[0][1].size() == 2
+            assert file(workflow.out.samplesheet[0]).exists()
+            assert file(workflow.out.ped[0]).exists()
+            assert file(workflow.out.summary[0]).exists()
+        }
+    }
+}

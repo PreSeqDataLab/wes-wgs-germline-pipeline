@@ -1,0 +1,38 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_process {
+    name "Test Process GENOME_BED"
+    script "../main.nf"
+    process "GENOME_BED"
+    tag "modules_local"
+
+    test("GENOME_BED - tiny fai") {
+        when {
+            process {
+                """
+                input[0] = file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai")
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.bed[0]).exists()
+            assert file(process.out.bed[0]).text.trim() == 'chr1\t0\t120000'
+        }
+    }
+
+    test("GENOME_BED - stub") {
+        when {
+            options "-stub"
+            process {
+                """
+                input[0] = file("${projectDir}/tests/fixtures/tiny_wgs/ref/tiny.fa.fai")
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.bed[0]).exists()
+        }
+    }
+}

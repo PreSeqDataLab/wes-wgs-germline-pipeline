@@ -1,0 +1,51 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_workflow {
+    name "Test Workflow CLINICAL_INTERPRETATION"
+    script "../main.nf"
+    workflow "CLINICAL_INTERPRETATION"
+    tag "subworkflows"
+
+    test("CLINICAL_INTERPRETATION - synthetic trio") {
+        when {
+            params {
+                assay               = 'wes'
+                report_demo         = true
+                report_generated_at = '2026-12-23T00:00:00+00:00'
+                report_title        = 'Test Report'
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id: 'clinical_case', sample: 'clinical_case', family_id: 'case' ],
+                    file("${projectDir}/tests/fixtures/demo.vcf"),
+                    []
+                ])
+                input[1] = file("${projectDir}/tests/fixtures/demo.ped")
+                input[2] = file("${projectDir}/tests/fixtures/panel.txt")
+                input[3] = file("${projectDir}/tests/fixtures/constraint.tsv")
+                input[4] = file("${projectDir}/tests/fixtures/demo_samplesheet.csv")
+                input[5] = [
+                    file("${projectDir}/tests/fixtures/coverage/CHILD.coverage_qc.json"),
+                    file("${projectDir}/tests/fixtures/coverage/FATHER.coverage_qc.json"),
+                    file("${projectDir}/tests/fixtures/coverage/MOTHER.coverage_qc.json")
+                ]
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.candidates.size() == 1
+            assert workflow.out.acmg_variants.size() == 1
+            assert workflow.out.variant_qc.size() == 1
+            assert file(workflow.out.variant_qc[0][1]).exists()
+            assert file(workflow.out.variant_qc_md[0][1]).exists()
+            assert file(workflow.out.report_html[0]).exists()
+            assert file(workflow.out.report_md[0]).exists()
+            assert file(workflow.out.report_data[0]).exists()
+            def summary = new groovy.json.JsonSlurper().parse(file(workflow.out.acmg_summary[0][1]))
+            assert summary.n_variants == 7
+            assert summary.class_counts['Pathogenic'] == 3
+        }
+    }
+}

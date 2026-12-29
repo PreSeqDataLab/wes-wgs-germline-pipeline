@@ -1,0 +1,53 @@
+# wes-wgs-germline-pipeline
+
+Copyright (c) 2026 PreSeqDataLab contributors
+Licensed under the MIT License (see LICENSE).
+
+This repository reuses selected Nextflow modules from two nf-core pipelines.
+The upstream modules are copied unmodified (main.nf, environment.yml, meta.yml)
+and retain their upstream MIT license terms. Upstream license texts are
+included under assets/upstream_metadata/.
+
+Upstream project: nf-core/sarek
+Version/source archive: sarek-3.12.0.zip
+SHA-256 of source archive: 457ceb951994e737143502998f328e50658170d5de99bc0c8c47bf1db7093060
+Upstream license: MIT (Copyright (c) The nf-core/sarek team)
+Copied modules (under modules/nf-core/):
+
+- fastqc
+- fastp
+- bwa/mem
+- bwa/index
+- bwamem2/index
+- bwamem2/mem
+- gatk4/markduplicates
+- gatk4/baserecalibrator
+- gatk4/applybqsr
+- gatk4/haplotypecaller
+- gatk4/genomicsdbimport
+- gatk4/genotypegvcfs
+- bcftools/norm
+- ensemblvep/vep
+- mosdepth
+- multiqc
+
+Upstream project: nf-core/raredisease
+Version/source archive: raredisease-4.0.0.zip
+SHA-256 of source archive: fe239fa6471da491df078c1499068145c8d1d7892e28451f6faaa1079d9ea7d0
+Upstream license: MIT (Copyright (c) The nf-core/raredisease team)
+Copied modules (under modules/nf-core/):
+
+- manta/germline
+- peddy
+- picard/collecthsmetrics
+- tabix/tabix
+- gatk4/variantfiltration
+
+Upstream tools invoked by the modules (not bundled in this repository) remain
+the property of their respective authors and are distributed under their own
+licenses: bwa, bwa-mem2, fastp, FastQC, GATK4, bcftools/htslib, mosdepth, Picard, Ensembl
+VEP, Manta, Peddy, Tabix, MultiQC, Python. Container images are referenced only
+by the upstream module definitions.
+
+Project-local code (workflows, subworkflows, modules/local, bin/*.py, tests,
+docs) is original work released under the MIT License.

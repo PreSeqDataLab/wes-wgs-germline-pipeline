@@ -1,0 +1,4 @@
+sample,fastq_1,fastq_2,assay,sex,status,family_id,mother_id,father_id,panel
+CHILD,tests/fixtures/fastq/CHILD_R1.fastq.gz,tests/fixtures/fastq/CHILD_R2.fastq.gz,wes,XY,affected,FAM1,MOTHER,FATHER,panel.txt
+MOTHER,tests/fixtures/fastq/MOTHER_R1.fastq.gz,tests/fixtures/fastq/MOTHER_R2.fastq.gz,wes,XX,unaffected,FAM1,,,panel.txt
+FATHER,tests/fixtures/fastq/FATHER_R1.fastq.gz,tests/fixtures/fastq/FATHER_R2.fastq.gz,wes,XY,unaffected,FAM1,,,panel.txt

@@ -1,0 +1,52 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_process {
+    name "Test Process SV_QC"
+    script "../main.nf"
+    process "SV_QC"
+    tag "modules_local"
+
+    test("SV_QC - demo SV VCF") {
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'S1' ],
+                    file("${projectDir}/tests/fixtures/sv_demo.vcf")
+                ])
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.json[0][1]).exists()
+            assert file(process.out.markdown[0][1]).exists()
+            def qc = new groovy.json.JsonSlurper().parse(file(process.out.json[0][1]))
+            assert qc.filter_policy == 'PASS_only'
+            assert qc.records_total == 7
+            assert qc.records_evaluated == 6
+            assert qc.by_type.DEL == 1
+            assert qc.by_type.INS == 2
+            assert qc.samples.S1.het == 5
+        }
+    }
+
+    test("SV_QC - stub") {
+        when {
+            options "-stub"
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'S1' ],
+                    file("${projectDir}/tests/fixtures/sv_demo.vcf")
+                ])
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.json[0][1]).exists()
+            assert file(process.out.markdown[0][1]).exists()
+        }
+    }
+}

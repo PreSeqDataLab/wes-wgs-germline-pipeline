@@ -1,0 +1,4 @@
+sample,fastq_1,fastq_2,assay,sex,status,family_id,mother_id,father_id,panel
+PROBAND,/path/to/fastq/WES01/PROBAND_R1.fastq.gz,/path/to/fastq/WES01/PROBAND_R2.fastq.gz,wes,XY,affected,FAM001,MOTHER,FATHER,panel_genes.txt
+MOTHER,/path/to/fastq/WES01/MOTHER_R1.fastq.gz,/path/to/fastq/WES01/MOTHER_R2.fastq.gz,wes,XX,unaffected,FAM001,,,panel_genes.txt
+FATHER,/path/to/fastq/WES01/FATHER_R1.fastq.gz,/path/to/fastq/WES01/FATHER_R2.fastq.gz,wes,XY,unaffected,FAM001,,,panel_genes.txt

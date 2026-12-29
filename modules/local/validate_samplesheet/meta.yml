@@ -1,0 +1,65 @@
+name: "validate_samplesheet"
+description: Validate and normalise a WES/WGS samplesheet and generate a family PED file
+keywords:
+  - samplesheet
+  - validation
+  - input
+tools:
+  - "python":
+      description: "Python programming language"
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/"
+      licence: ["PSF"]
+input:
+  - - samplesheet:
+        type: file
+        description: Input samplesheet CSV
+        pattern: "*.csv"
+  - - assay:
+        type: string
+        description: Assay type (wes or wgs)
+  - - target_bed:
+        type: file
+        description: Optional target BED for WES
+        pattern: "*.bed"
+output:
+  samplesheet:
+    - "validated_samplesheet.csv":
+        type: file
+        description: Canonical validated samplesheet CSV
+        pattern: "validated_samplesheet.csv"
+  ped:
+    - "family.ped":
+        type: file
+        description: Generated family PED file
+        pattern: "family.ped"
+  summary:
+    - "validation_summary.json":
+        type: file
+        description: JSON validation summary
+        pattern: "validation_summary.json"
+  versions_python:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - "python --version | sed 's/Python //'":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "wes-wgs-germline-pipeline contributors"
+maintainers:
+  - "wes-wgs-germline-pipeline contributors"

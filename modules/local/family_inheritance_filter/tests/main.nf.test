@@ -1,0 +1,51 @@
+def projectDir = new File('.').absolutePath
+
+nextflow_process {
+    name "Test Process FAMILY_INHERITANCE_FILTER"
+    script "../main.nf"
+    process "FAMILY_INHERITANCE_FILTER"
+    tag "modules_local"
+
+    test("FAMILY_INHERITANCE_FILTER - synthetic trio") {
+        when {
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'clinical_case' ],
+                    file("${projectDir}/tests/fixtures/demo.vcf")
+                ])
+                input[1] = file("${projectDir}/tests/fixtures/demo.ped")
+                input[2] = file("${projectDir}/tests/fixtures/panel.txt")
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.candidates[0][1]).exists()
+            assert file(process.out.summary[0][1]).exists()
+            def summary = new groovy.json.JsonSlurper().parse(file(process.out.summary[0][1]))
+            assert summary.candidate_rows == 7
+        }
+    }
+
+    test("FAMILY_INHERITANCE_FILTER - stub") {
+        when {
+            options "-stub"
+            process {
+                """
+                input[0] = channel.of([
+                    [ id: 'clinical_case' ],
+                    file("${projectDir}/tests/fixtures/demo.vcf")
+                ])
+                input[1] = file("${projectDir}/tests/fixtures/demo.ped")
+                input[2] = file("${projectDir}/tests/fixtures/panel.txt")
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert file(process.out.candidates[0][1]).exists()
+            assert file(process.out.summary[0][1]).exists()
+        }
+    }
+}
