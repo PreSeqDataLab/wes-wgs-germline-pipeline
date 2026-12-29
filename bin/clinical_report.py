@@ -23,7 +23,6 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from germline_common import parse_float, write_json  # noqa: E402
 
 PIPELINE_VERSION = "1.0.0"
-UPSTREAM_BASE = "nf-core/sarek 3.12.0 + nf-core/raredisease 4.0.0 modules"
 CLASS_ORDER = {
     "Pathogenic": 0,
     "Likely Pathogenic": 1,
@@ -216,7 +215,6 @@ def build_payload(args: argparse.Namespace) -> dict[str, Any]:
         "all_variant_count": len(variant_rows),
         "disclaimer": DISCLAIMER,
         "provenance": {
-            "upstream": UPSTREAM_BASE,
             "annotation": "Ensembl VEP CSQ or equivalent INFO fields (gnomAD AF, ClinVar, CADD, REVEL)",
             "classification": "Simplified ACMG/AMP heuristic (Richards et al. 2015 subset)",
         },
@@ -237,7 +235,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
     lines.append(f"- Generated (UTC): `{payload['generated_at']}`")
     lines.append(f"- Assay: **{payload['assay'].upper()}**")
     lines.append(f"- Samples: **{payload['n_samples']}** | Families: **{payload['n_families']}**")
-    lines.append(f"- Pipeline version: `{payload['pipeline_version']}` ({UPSTREAM_BASE})")
+    lines.append(f"- Pipeline version: `{payload['pipeline_version']}`")
     lines.append("")
 
     lines.append("## 1. Summary")
@@ -369,7 +367,6 @@ def render_markdown(payload: dict[str, Any]) -> str:
     lines.append("")
     lines.append("## 6. Provenance")
     lines.append("")
-    lines.append(f"- Upstream nf-core components: {UPSTREAM_BASE}")
     lines.append(f"- Pipeline version: {payload['pipeline_version']} ({payload['provenance']['annotation']})")
     lines.append(f"- Classification method: {payload['provenance']['classification']}")
     if payload["filter_summary"]:
@@ -525,7 +522,7 @@ footer {{ margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line)
 <body>
 <main>
 <h1>{title}</h1>
-<div class="meta">Generated (UTC): {_esc(payload['generated_at'])} &middot; Pipeline v{_esc(payload['pipeline_version'])} &middot; {_esc(UPSTREAM_BASE)}</div>
+<div class="meta">Generated (UTC): {_esc(payload['generated_at'])} &middot; Pipeline v{_esc(payload['pipeline_version'])}</div>
 {demo_banner}
 <h2>1. Summary</h2>
 <table><tbody>{summary_html}</tbody></table>
@@ -547,7 +544,7 @@ footer {{ margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line)
 <li>Simplified ACMG rules do not implement the full ClinGen sequence-variant specifications or gene-specific PVS1 decision trees.</li>
 </ul>
 <footer>
-<p>Upstream nf-core components: {_esc(UPSTREAM_BASE)}. Pipeline version {_esc(payload['pipeline_version'])}.</p>
+<p>Pipeline version {_esc(payload['pipeline_version'])}.</p>
 <p>{_esc(payload['provenance']['annotation'])}. {_esc(payload['provenance']['classification'])}.</p>
 </footer>
 </main>

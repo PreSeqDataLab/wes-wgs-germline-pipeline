@@ -15,8 +15,6 @@
 - Nextflow `>=24.10.0`（已包含在 Pixi 默认环境中）
 - Pixi：统一管理开发、测试与流程运行环境
 - Python 3.12+（已包含在 Pixi 默认环境中）：临床解读层脚本仅使用标准库
-- 参考资源：GRCh38 FASTA/`.fai`/`.dict`、BWA/BWA-MEM2 索引、`--target_bed`（WES）、
-  VEP cache 或 GTF，以及可选的 dbSNP/known indels
 
 ### 安装
 
@@ -37,17 +35,13 @@ MOTHER,/path/to/fastq/MOTHER_R1.fastq.gz,/path/to/fastq/MOTHER_R2.fastq.gz,wes,X
 FATHER,/path/to/fastq/FATHER_R1.fastq.gz,/path/to/fastq/FATHER_R2.fastq.gz,wes,XY,unaffected,FAM001,,,panel.txt
 ```
 
-- `sample`：样本唯一 ID；`fastq_1`/`fastq_2`：配对端 FASTQ（`.fastq.gz`/`.fq.gz`），predict 模式请使用绝对路径
-- `assay`：`wes` 或 `wgs`（一次运行仅允许一种 assay）
+- `sample`：样本唯一 ID
+- `fastq_1`/`fastq_2`：配对端 FASTQ（`.fastq.gz`/`.fq.gz`），predict 模式请使用绝对路径
+- `assay`：`wes` 或 `wgs`
 - `sex`：`XX`/`XY`/`NA`（兼容 `female`/`male`/`F`/`M`/`2`/`1`）
 - `status`：`affected`/`unaffected`/`unknown`（兼容 `case`/`control`/`0/1/2`）
-- `family_id`/`mother_id`/`father_id`：家系关系；校验器会检查父母存在性、性别、家系一致性、
-  自引用与环，并生成标准 PED 文件。无家系信息时按 singleton 处理。
-- 同一批样本的多个 library × lane FASTQ 需先按样本拼接为一对 R1/R2（当前 samplesheet 中每个
-  `sample` 只允许一行）
-- 输入校验阶段会对每个 FASTQ 首条记录做快速检查：`@` 头、`+` 行、序列与质量长度一致、质量字符
-  处于 Phred+33 可打印范围（ASCII 33–126），并在 R1/R2 首读段 ID 不一致或质量行异常时报告；
-  不会扫描整个大文件
+- `family_id`/`mother_id`/`father_id`：家系关系；校验器会检查父母存在性、性别、家系一致性、自引用与环，并生成标准 PED 文件。无家系信息时按 singleton 处理。
+- 同一批样本的多个 library × lane FASTQ 需先按样本拼接为一对 R1/R2（当前 samplesheet 中每个 `sample` 只允许一行）
 
 ### 推荐公开测试数据
 
@@ -59,11 +53,9 @@ FATHER,/path/to/fastq/FATHER_R1.fastq.gz,/path/to/fastq/FATHER_R2.fastq.gz,wes,X
 - **GATK 资源包（dbSNP、known indels 等）**：[https://gatk.broadinstitute.org/hc/en-us/articles/360035890811-Resource-bundle](https://gatk.broadinstitute.org/hc/en-us/articles/360035890811-Resource-bundle)
 - **Ensembl VEP cache**：[https://www.ensembl.org/info/docs/tools/vep/script/vep_cache.html](https://www.ensembl.org/info/docs/tools/vep/script/vep_cache.html)
 
-### 运行流程（`--step predict`）
+### 运行流程
 
-FASTQ → 输入校验 → FastQC/fastp → 比对/去重/BQSR → 覆盖度 QC → HaplotypeCaller GVCF →
-
-GenomicsDBImport/GenotypeGVCFs → bcftools norm → 过滤 → 可选 VEP → 临床解读/报告 → MultiQC
+FASTQ → 输入校验 → FastQC/fastp → 比对/去重/BQSR → 覆盖度 QC → HaplotypeCaller GVCF → GenomicsDBImport/GenotypeGVCFs → bcftools norm → 过滤 → 可选 VEP → 临床解读/报告 → MultiQC
 
 ```bash
 pixi run nextflow run . \
@@ -84,20 +76,17 @@ pixi run nextflow run . \
 
 将 `<OUTDIR>` 替换为实际结果输出目录。
 
-WGS 只需把 `--assay wes --target_bed ...` 换成 `--assay wgs`，QC 阈值、检测区间与联合分型行为
-会自动切换。
+WGS 只需把 `--assay wes --target_bed ...` 换成 `--assay wgs`，QC 阈值、检测区间与联合分型行为会自动切换。
 
 可选功能：
 
 - `--aligner bwa-mem2`：使用 BWA-MEM2 替代 BWA-MEM；两种比对器使用相同参数（`-K 100000000 -Y -R '<RG>'`）
 - `--build_index`：根据 `--fasta` 自动构建比对索引
-- `--run_bqsr`：启用 GATK4 BaseRecalibrator + ApplyBQSR（需要 `--dbsnp`/`--dbsnp_tbi`，可选
-  `--known_indels`/`--known_indels_tbi`）
+- `--run_bqsr`：启用 GATK4 BaseRecalibrator + ApplyBQSR（需要 `--dbsnp`/`--dbsnp_tbi`，可选 `--known_indels`/`--known_indels_tbi`）
 - `--skip_variant_filter`：跳过 GATK4 VariantFiltration 硬过滤
 - `--skip_vep`：跳过 VEP 注释
 - `--skip_clinical`：跳过临床解读与报告
-- `--run_sv`：运行 Manta germline diploid SV 检测和 `SV_QC`；WES 需要 bgzip 的 `--sv_bed`
-  与 `--sv_bed_tbi`，流程会自动附加 `--exome`
+- `--run_sv`：运行 Manta germline diploid SV 检测和 `SV_QC`；WES 需要 bgzip 的 `--sv_bed` 与 `--sv_bed_tbi`，流程会自动附加 `--exome`
 - `--run_peddy`：运行 Peddy 样本身份/亲缘/性别核对
 - `--publish_alignments`：将最终坐标排序 BAM/BAI 发布到 `alignments/`，供 IGV 核查
 
@@ -105,24 +94,11 @@ WGS 只需把 `--assay wes --target_bed ...` 换成 `--assay wgs`，QC 阈值、
 
 #### 家系遗传模式过滤
 
-- 过滤规则：`FILTER=PASS`（默认，可用 `--allow_filtered` 调整）、`QUAL>=20`、编码/剪接后果、
-  `gnomAD AF<=0.01`（`--max_af`）、可选基因面板；若存在 `DP`/`GQ`，要求 affected 样本满足
-  `DP>=10`、`GQ>=20`；排除原因计数写入 `filter_summary.json`
-- 基于 PED 父母基因型判定遗传模式：`de_novo`、`de_novo_homozygous`、
-  `autosomal_recessive_homozygous`、`compound_het_biparental`、
-  `compound_het_de_novo_plus_inherited`、`compound_het_unphased`、
-  `dominant_inherited_affected_parent`、`x_linked_maternal_carrier`、`x_linked_de_novo`、
-  `y_linked_paternal`、singleton 等
-- 复合杂合：同一家系、同一 affected 样本、同一基因出现 ≥2 个通过过滤的杂合变异，且父母来源
-  符合反式兼容时标记 `compound_het_biparental`；无法确定相位时标记 `compound_het_unphased`
-  并要求 `REQUIRES_PHASE`
-- De novo 质量过滤：按孩子/父母 DP 与 GQ、父母 AD 中 ALT 读段数、孩子 ALT 等位基因比例
-  （默认 0.3–0.7，DP 上限 120，父母 GQ ≥20）评估，输出 `DE_NOVO_QUALITY`
-  （`pass`/`fail`/`uncertain`/`not_de_novo`）与 `DE_NOVO_QC_NOTES`；参数可通过
-  `--de_novo_max_dp`、`--de_novo_min_ab`、`--de_novo_max_ab`、`--min_parent_gq`、
-  `--keep_de_novo_failed` 调整；启发式过滤不替代 TrioDeNovo 评分、IGV 与 Sanger 验证
-- VEP 注释转录本优先选择 MANE Select / MANE Plus Clinical，其次 `CANONICAL=YES`，再按后果
-  严重程度选择
+- 过滤规则：`FILTER=PASS`（默认，可用 `--allow_filtered` 调整）、`QUAL>=20`、编码/剪接后果、`gnomAD AF<=0.01`（`--max_af`）、可选基因面板；若存在 `DP`/`GQ`，要求 affected 样本满足 `DP>=10`、`GQ>=20`；排除原因计数写入 `filter_summary.json`
+- 基于 PED 父母基因型判定遗传模式：`de_novo`、`de_novo_homozygous`、`autosomal_recessive_homozygous`、`compound_het_biparental`、`compound_het_de_novo_plus_inherited`、`compound_het_unphased`、`dominant_inherited_affected_parent`、`x_linked_maternal_carrier`、`x_linked_de_novo`、`y_linked_paternal`、singleton 等
+- 复合杂合：同一家系、同一 affected 样本、同一基因出现 ≥2 个通过过滤的杂合变异，且父母来源符合反式兼容时标记 `compound_het_biparental`；无法确定相位时标记 `compound_het_unphased` 并要求 `REQUIRES_PHASE`
+- De novo 质量过滤：按孩子/父母 DP 与 GQ、父母 AD 中 ALT 读段数、孩子 ALT 等位基因比例（默认 0.3–0.7，DP 上限 120，父母 GQ ≥20）评估，输出 `DE_NOVO_QUALITY`（`pass`/`fail`/`uncertain`/`not_de_novo`）与 `DE_NOVO_QC_NOTES`；参数可通过 `--de_novo_max_dp`、`--de_novo_min_ab`、`--de_novo_max_ab`、`--min_parent_gq`、`--keep_de_novo_failed` 调整；启发式过滤不替代 TrioDeNovo 评分、IGV 与 Sanger 验证
+- VEP 注释转录本优先选择 MANE Select / MANE Plus Clinical，其次 `CANONICAL=YES`，再按后果严重程度选择
 
 #### ACMG/AMP 风格分级
 
@@ -139,31 +115,21 @@ WGS 只需把 `--assay wes --target_bed ...` 换成 `--assay wgs`，QC 阈值、
 | BA1 / BS1 | AF > 5% / > 1%                                                                              | Standalone / Strong benign |
 | BP4       | REVEL ≤ 0.15（或 REVEL 缺失时 CADD ≤ 15）                                                 | Supporting benign          |
 
-输出 `ACMG_CLASS`、`ACMG_EVIDENCE`、`ACMG_RULE`、`ACMG_NOTES` 与 `PRIORITY_RANK`。ClinVar
-分类仅作为外部证据展示，不会直接决定分级；缺失 gene constraint 时不应用 PVS1。
+输出 `ACMG_CLASS`、`ACMG_EVIDENCE`、`ACMG_RULE`、`ACMG_NOTES` 与 `PRIORITY_RANK`。ClinVar 分类仅作为外部证据展示，不会直接决定分级；缺失 gene constraint 时不应用 PVS1。
 
 #### 变异 QC 与结构变异 QC
 
-- `VARIANT_QC`：输出 `variants/qc/<case>.variant_qc.json` 与 `.md`，包含 Ti/Tv、变异类型
-  计数、novel 比例（存在已知性注释时）、每样本基因型计数（`het`、`hom_alt`、`hemi_alt`、
-  `hom_ref`、`missing`、`het_hom_ratio`）及按后果分类
-- `SV_QC`：对 Manta `diploid_sv.vcf.gz` 生成 `variants/sv/qc/<sample>.sv_qc.json` 与 `.md`，
-  汇总 DEL/DUP/INV/BND/INS 计数、FILTER 分布、SV 大小分箱与基因型状态
-- SV 分支尚未接入 VEP 注释、临床报告、ACMG/ClinGen CNV 评分或家系遗传模式判定；候选 SV 需结合
-  IGV 与正交方法验证
+- `VARIANT_QC`：输出 `variants/qc/<case>.variant_qc.json` 与 `.md`，包含 Ti/Tv、变异类型计数、novel 比例（存在已知性注释时）、每样本基因型计数（`het`、`hom_alt`、`hemi_alt`、`hom_ref`、`missing`、`het_hom_ratio`）及按后果分类
+- `SV_QC`：对 Manta `diploid_sv.vcf.gz` 生成 `variants/sv/qc/<sample>.sv_qc.json` 与 `.md`，汇总 DEL/DUP/INV/BND/INS 计数、FILTER 分布、SV 大小分箱与基因型状态
+- SV 分支尚未接入 VEP 注释、临床报告、ACMG/ClinGen CNV 评分或家系遗传模式判定；候选 SV 需结合 IGV 与正交方法验证
 
 #### IGV 目视核查
 
-`--publish_alignments` 将最终坐标排序 BAM/BAI 发布到 `alignments/`，可在 IGV Desktop/Web App
-中加载该 BAM 与 `variants/filtered/` 或 `variants/annotated/` 下带 `.tbi` 的 VCF，核查覆盖深度、
-等位基因比例、链均衡、低 MAPQ 读段、软剪切/indel 末端、旁系同源区域与变异簇。IGV 核查结论需
-记录并配合正交验证，不能替代临床诊断。
+`--publish_alignments` 将最终坐标排序 BAM/BAI 发布到 `alignments/`，可在 IGV Desktop/Web App 中加载该 BAM 与 `variants/filtered/` 或 `variants/annotated/` 下带 `.tbi` 的 VCF，核查覆盖深度、等位基因比例、链均衡、低 MAPQ 读段、软剪切/indel 末端、旁系同源区域与变异簇。IGV 核查结论需记录并配合正交验证，不能替代临床诊断。
 
 #### 报告
 
-`clinical_report.py` 生成自包含的 `clinical.report.html`、`clinical.report.md` 与
-`clinical.report_data.json`，包含 QC 状态、失败检查项、按优先级排序的候选变异表、证据与备注、局限性
-与出处；所有字段做 HTML 转义；`--demo` 自动添加“合成数据”横幅。
+`clinical_report.py` 生成自包含的 `clinical.report.html`、`clinical.report.md` 与 `clinical.report_data.json`，包含 QC 状态、失败检查项、按优先级排序的候选变异表、证据与备注、局限性与出处；所有字段做 HTML 转义；`--demo` 自动添加“合成数据”横幅。
 
 ### 输出目录
 
@@ -227,9 +193,7 @@ results/<run>/
 | `nf-test`                                                                                                | **25 tests**（workflow、subworkflow 与 local module）                                                                                                                                              |
 | GIAB 区域基准验证（NA12878/HG001 chr20，GIAB v4.2.1 高置信 BED，hap.py 0.3.15；历史预比对 BAM 入口已暂停） | SNP Recall 0.9948 / Precision 0.9922 / F1 0.9935；INDEL Recall 0.9875 / Precision 0.9900 / F1 0.9888；详见 [source/docs_backup/benchmark_na12878_chr20.md](source/docs_backup/benchmark_na12878_chr20.md) |
 
-尚未完成的验证：真实数据 FASTQ 的规范化基准验证、全基因组/trio GIAB 基准测试、
-临床队列敏感性/特异性/重复性评价。当前 ACMG 实现为透明子集；CNV、ROH/UPD、线粒体异质性、STR、
-融合/可变剪接及 SV 临床解读属于后续工作。
+尚未完成的验证：真实数据 FASTQ 的规范化基准验证、全基因组/trio GIAB 基准测试、临床队列敏感性/特异性/重复性评价。当前 ACMG 实现为透明子集；CNV、ROH/UPD、线粒体异质性、STR、融合/可变剪接及 SV 临床解读属于后续工作。
 
 ## 开发
 
@@ -267,13 +231,3 @@ wes-wgs-germline-pipeline/
 ├── pixi.lock                        # 依赖锁文件
 └── .github/workflows/ci.yml         # CI：lint、pytest、Nextflow lint 与测试
 ```
-
-## 许可与来源
-
-项目代码采用 MIT License（见 [LICENSE](LICENSE)）。复用的 nf-core 社区模块保持未修改，均保留
-上游 MIT 许可；逐模块来源、原始存档 SHA-256 与许可证文本记录在 [NOTICE](NOTICE) 与
-`assets/upstream_metadata/`。
-
-更多架构、方法、验证与基准说明见 [source/docs_backup/](source/docs_backup/)。关键方法引用：
-Richards et al. 2015（ACMG/AMP）、McKenna et al. 2010（GATK）、Danecek et al. 2011
-（VCF/bcftools）、McLaren et al. 2016（VEP）、Zook et al.（GIAB）、Pedersen et al.（Peddy）。

@@ -4,7 +4,7 @@
     wes-wgs-germline-pipeline
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     Clinical-oriented germline WES/WGS pipeline built on selected
-    nf-core/sarek 3.12.0 and nf-core/raredisease 4.0.0 modules.
+    nf-core community modules.
 
     Predict run:
         nextflow run . --step predict --input samplesheet.csv --assay wes \

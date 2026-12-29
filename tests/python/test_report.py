@@ -98,6 +98,10 @@ def test_full_report_generation_and_escaping(fixtures: Path, run_script, tmp_pat
     assert "status-fail" in html_text
     assert payload["n_samples"] == 3
     assert payload["n_families"] == 1
+    assert "upstream" not in payload["provenance"]
+    for text in (html_text, md_text, json.dumps(payload)):
+        assert "sarek" not in text.lower()
+        assert "raredisease" not in text.lower()
     assert payload["acmg_summary"]["class_counts"]["Pathogenic"] == 3
     assert payload["coverage_status_counts"] == {"pass": 2, "fail": 1}
     assert payload["disclaimer"].startswith("This report is generated")

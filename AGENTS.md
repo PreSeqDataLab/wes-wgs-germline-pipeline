@@ -6,7 +6,7 @@ This document provides project-specific instructions and architectural context f
 
 ## Project Overview（项目概览）
 
-`wes-wgs-germline-pipeline` 是一个面向临床遗传病检测的 **Nextflow DSL2 胚系 WES/WGS 分析流程**。流程复用 nf-core（sarek/raredisease）的成熟模块，并在其之上补齐 WES 靶向覆盖 QC、家系遗传模式过滤、ACMG 风格分级与可审计报告等临床解读层。
+`wes-wgs-germline-pipeline` 是一个面向临床遗传病检测的 **Nextflow DSL2 胚系 WES/WGS 分析流程**。流程复用 nf-core 社区成熟模块，并在其之上补齐 WES 靶向覆盖 QC、家系遗传模式过滤、ACMG 风格分级与可审计报告等临床解读层。
 
 ### Core Stack（核心技术栈）
 
