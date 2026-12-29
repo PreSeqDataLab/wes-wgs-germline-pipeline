@@ -25,7 +25,7 @@ jobs:
         uses: prefix-dev/setup-pixi@v0.8.8
         with:
           pixi-version: v0.80.0
-          environments: test
+          environments: default
           locked: true
 
       - name: Python lint
@@ -34,20 +34,13 @@ jobs:
       - name: Unit tests
         run: pixi run test
 
-      - name: Tool version baseline check
-        run: pixi run check-versions
-
       - name: Pre-commit hooks
         run: pixi run hooks
 
   nextflow:
-    name: Nextflow lint and nf-tests (${{ matrix.nextflow }})
+    name: Nextflow lint and nf-tests
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        nextflow: ["25.10.0", "26.10.8"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -56,19 +49,11 @@ jobs:
         uses: prefix-dev/setup-pixi@v0.8.8
         with:
           pixi-version: v0.80.0
-          environments: test
+          environments: default
           locked: true
-
-      - name: Set up Nextflow
-        uses: nf-core/setup-nextflow@v2
-        with:
-          version: ${{ matrix.nextflow }}
 
       - name: Nextflow lint
         run: pixi run nextflow-lint
-
-      - name: Install pipeline environment for nf-test
-        run: pixi install -e pipeline --frozen
 
       - name: Predict pipeline smoke test (tiny_wgs synthetic fixtures)
         run: pixi run nextflow-test

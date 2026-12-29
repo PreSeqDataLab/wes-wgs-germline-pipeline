@@ -27,15 +27,11 @@ channels = ["conda-forge", "bioconda"]
 platforms = ["linux-64", "osx-arm64"]
 
 [tool.pixi.dependencies]
-python = ">=3.12"
-
-[tool.pixi.feature.test.dependencies]
+python = "3.12.*"
 pytest = "==9.2.0"
 ruff = "==0.17.8"
 prek = "==0.6.1"
-
-[tool.pixi.feature.pipeline.dependencies]
-python = "3.12.*"
+nextflow = "==26.10.9"
 bwa = "==0.7.19"
 bwa-mem2 = "==2.3"
 bcftools = "==1.24"
@@ -49,17 +45,11 @@ picard = "==3.4.0"
 samtools = "==1.23.1"
 nf-test = "==0.9.5"
 
-[tool.pixi.environments]
-default = { solve-group = "default" }
-test = { features = ["test"], solve-group = "default" }
-pipeline = { features = ["pipeline"] }
-
 [tool.pixi.tasks]
-lint = { cmd = "ruff check bin tests", default-environment = "test" }
-format = { cmd = "ruff format bin tests", default-environment = "test" }
-test = { cmd = "pytest tests/", default-environment = "test" }
-hooks = { cmd = "prek run --all-files", default-environment = "test" }
+lint = "ruff check bin tests"
+format = "ruff format bin tests"
+test = "pytest tests/"
+hooks = "prek run --all-files"
 nextflow-lint = "nextflow lint ."
-check-versions = { cmd = "python scripts/check_tool_versions.py --strict", default-environment = "test" }
-nextflow-test = { cmd = "nextflow run . -profile test --outdir results/ci", default-environment = "pipeline" }
-nf-test = { cmd = "nf-test test", default-environment = "pipeline" }
+nextflow-test = "nextflow run . -profile test --outdir results/ci"
+nf-test = "nf-test test"

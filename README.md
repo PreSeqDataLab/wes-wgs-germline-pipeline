@@ -12,9 +12,9 @@
 
 ### 环境要求
 
-- Nextflow `>=24.10.0`
-- Pixi：开发、测试与流程运行环境管理
-- Python 3.12+：临床解读层脚本仅使用标准库
+- Nextflow `>=24.10.0`（已包含在 Pixi 默认环境中）
+- Pixi：统一管理开发、测试与流程运行环境
+- Python 3.12+（已包含在 Pixi 默认环境中）：临床解读层脚本仅使用标准库
 - 参考资源：GRCh38 FASTA/`.fai`/`.dict`、BWA/BWA-MEM2 索引、`--target_bed`（WES）、
   VEP cache 或 GTF，以及可选的 dbSNP/known indels
 
@@ -23,10 +23,41 @@
 ```bash
 git clone https://github.com/PreSeqDataLab/wes-wgs-germline-pipeline.git
 cd wes-wgs-germline-pipeline
-pixi install -e <ENV_NAME>
+pixi install
 ```
 
-将 `<ENV_NAME>` 替换为项目 `pyproject.toml` 中定义或你自行创建的 Pixi 环境名。
+`pixi install` 会安装 `pyproject.toml` 中唯一的默认环境，其中包含流程运行、测试与开发所需的全部工具。
+
+### 输入
+
+```csv
+sample,fastq_1,fastq_2,assay,sex,status,family_id,mother_id,father_id,panel
+PROBAND,/path/to/fastq/PROBAND_R1.fastq.gz,/path/to/fastq/PROBAND_R2.fastq.gz,wes,XY,affected,FAM001,MOTHER,FATHER,panel.txt
+MOTHER,/path/to/fastq/MOTHER_R1.fastq.gz,/path/to/fastq/MOTHER_R2.fastq.gz,wes,XX,unaffected,FAM001,,,panel.txt
+FATHER,/path/to/fastq/FATHER_R1.fastq.gz,/path/to/fastq/FATHER_R2.fastq.gz,wes,XY,unaffected,FAM001,,,panel.txt
+```
+
+- `sample`：样本唯一 ID；`fastq_1`/`fastq_2`：配对端 FASTQ（`.fastq.gz`/`.fq.gz`），predict 模式请使用绝对路径
+- `assay`：`wes` 或 `wgs`（一次运行仅允许一种 assay）
+- `sex`：`XX`/`XY`/`NA`（兼容 `female`/`male`/`F`/`M`/`2`/`1`）
+- `status`：`affected`/`unaffected`/`unknown`（兼容 `case`/`control`/`0/1/2`）
+- `family_id`/`mother_id`/`father_id`：家系关系；校验器会检查父母存在性、性别、家系一致性、
+  自引用与环，并生成标准 PED 文件。无家系信息时按 singleton 处理。
+- 同一批样本的多个 library × lane FASTQ 需先按样本拼接为一对 R1/R2（当前 samplesheet 中每个
+  `sample` 只允许一行）
+- 输入校验阶段会对每个 FASTQ 首条记录做快速检查：`@` 头、`+` 行、序列与质量长度一致、质量字符
+  处于 Phred+33 可打印范围（ASCII 33–126），并在 R1/R2 首读段 ID 不一致或质量行异常时报告；
+  不会扫描整个大文件
+
+### 推荐公开测试数据
+
+将示例中的 `/path/to/...` 替换为实际下载位置：
+
+- **GIAB 基准样本与高置信区域**：[https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/)
+- **1000 Genomes Project 数据**：[https://www.internationalgenome.org/data](https://www.internationalgenome.org/data)
+- **NCBI GRCh38 参考基因组**：[https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.40/](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.40/)
+- **GATK 资源包（dbSNP、known indels 等）**：[https://gatk.broadinstitute.org/hc/en-us/articles/360035890811-Resource-bundle](https://gatk.broadinstitute.org/hc/en-us/articles/360035890811-Resource-bundle)
+- **Ensembl VEP cache**：[https://www.ensembl.org/info/docs/tools/vep/script/vep_cache.html](https://www.ensembl.org/info/docs/tools/vep/script/vep_cache.html)
 
 ### 运行流程（`--step predict`）
 
@@ -35,7 +66,7 @@ FASTQ → 输入校验 → FastQC/fastp → 比对/去重/BQSR → 覆盖度 QC 
 GenomicsDBImport/GenotypeGVCFs → bcftools norm → 过滤 → 可选 VEP → 临床解读/报告 → MultiQC
 
 ```bash
-pixi run -e <ENV_NAME> nextflow run . \
+pixi run nextflow run . \
   --step predict \
   --input samplesheet.csv \
   --assay wes \
@@ -69,52 +100,6 @@ WGS 只需把 `--assay wes --target_bed ...` 换成 `--assay wgs`，QC 阈值、
   与 `--sv_bed_tbi`，流程会自动附加 `--exome`
 - `--run_peddy`：运行 Peddy 样本身份/亲缘/性别核对
 - `--publish_alignments`：将最终坐标排序 BAM/BAI 发布到 `alignments/`，供 IGV 核查
-
-### 输入
-
-```csv
-sample,fastq_1,fastq_2,assay,sex,status,family_id,mother_id,father_id,panel
-PROBAND,/path/to/fastq/PROBAND_R1.fastq.gz,/path/to/fastq/PROBAND_R2.fastq.gz,wes,XY,affected,FAM001,MOTHER,FATHER,panel.txt
-MOTHER,/path/to/fastq/MOTHER_R1.fastq.gz,/path/to/fastq/MOTHER_R2.fastq.gz,wes,XX,unaffected,FAM001,,,panel.txt
-FATHER,/path/to/fastq/FATHER_R1.fastq.gz,/path/to/fastq/FATHER_R2.fastq.gz,wes,XY,unaffected,FAM001,,,panel.txt
-```
-
-- `sample`：样本唯一 ID；`fastq_1`/`fastq_2`：配对端 FASTQ（`.fastq.gz`/`.fq.gz`），predict 模式请使用绝对路径
-- `assay`：`wes` 或 `wgs`（一次运行仅允许一种 assay）
-- `sex`：`XX`/`XY`/`NA`（兼容 `female`/`male`/`F`/`M`/`2`/`1`）
-- `status`：`affected`/`unaffected`/`unknown`（兼容 `case`/`control`/`0/1/2`）
-- `family_id`/`mother_id`/`father_id`：家系关系；校验器会检查父母存在性、性别、家系一致性、
-  自引用与环，并生成标准 PED 文件。无家系信息时按 singleton 处理。
-- 同一批样本的多个 library × lane FASTQ 需先按样本拼接为一对 R1/R2（当前 samplesheet 中每个
-  `sample` 只允许一行）
-- 输入校验阶段会对每个 FASTQ 首条记录做快速检查：`@` 头、`+` 行、序列与质量长度一致、质量字符
-  处于 Phred+33 可打印范围（ASCII 33–126），并在 R1/R2 首读段 ID 不一致或质量行异常时报告；
-  不会扫描整个大文件
-
-### 推荐公开测试数据
-
-将示例中的 `/path/to/...` 替换为实际下载位置：
-
-- **GIAB 基准样本与高置信区域**：[https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/)
-- **1000 Genomes Project 数据**：[https://www.internationalgenome.org/data](https://www.internationalgenome.org/data)
-- **NCBI GRCh38 参考基因组**：[https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.40/](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.40/)
-- **GATK 资源包（dbSNP、known indels 等）**：[https://gatk.broadinstitute.org/hc/en-us/articles/360035890811-Resource-bundle](https://gatk.broadinstitute.org/hc/en-us/articles/360035890811-Resource-bundle)
-- **Ensembl VEP cache**：[https://www.ensembl.org/info/docs/tools/vep/script/vep_cache.html](https://www.ensembl.org/info/docs/tools/vep/script/vep_cache.html)
-
-### WES 与 WGS 的差异
-
-| 环节             | WES                                                                                                   | WGS                                                          |
-| ---------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 必需参考         | `--fasta --fai --dict --bwa_index`（或 `--build_index`）、`--target_bed`（可选 `--bait_bed`） | `--fasta --fai --dict --bwa_index`（或 `--build_index`） |
-| 覆盖度 QC 主指标 | 靶向 mean depth、target ≥20x、target ≥30x、on-target rate、低覆盖靶区比例                           | 全基因组 mean depth、breadth ≥10x / ≥20x                   |
-| 默认 QC 阈值     | target mean ≥30x、target ≥20x ≥95%、target ≥30x ≥80%、on-target ≥60%、低覆盖靶区 ≤5%           | mean ≥25x、breadth ≥20x ≥85%、breadth ≥10x ≥95%         |
-| 变异检测区间     | `--target_bed`（或 `--intervals` 指定 padded targets）                                            | `--intervals` 未指定时由 `.fai` 自动生成全基因组 BED     |
-| 联合分型         | `--merge-input-intervals` + 靶区间                                                                  | 全基因组区间                                                 |
-| 可选 SV          | 需要 bgzip 的 `--sv_bed` + `--sv_bed_tbi`；附加 `--exome`                                       | 全基因组 Manta；输出 `variants/sv/qc/` 摘要                |
-| 质控实现         | Mosdepth + Picard CollectHsMetrics                                                                    | Mosdepth + 全局深度分布                                      |
-
-默认阈值来自常见临床经验，可通过 `--coverage_*` 参数覆盖；不是法规标准，也不应在没有本地验证的
-情况下直接作为临床放行阈值。
 
 ### 临床解读层
 
@@ -238,7 +223,7 @@ results/<run>/
 | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pytest -q tests`                                                                                        | **33 passed**（校验器与 FASTQ 首记录检查、覆盖度 QC 解析、VEP 转录本选择、变异 QC、SV QC、家系过滤、de novo 质量过滤、ACMG 规则、报告转义、hap.py 解析）                                           |
 | `nextflow lint .`                                                                                        | **0 error**                                                                                                                                                                                        |
-| `pixi run nextflow-test`                                                                                 | **成功**：运行完整 predict 流程冒烟测试，生成比对 QC、联合分型 VCF 与临床报告                                                                                                                                 |
+| `pixi run nextflow-test`                                                                                 | **成功**：运行完整 predict 流程冒烟测试，生成比对 QC、联合分型 VCF 与临床报告                                                                                                                      |
 | `nf-test`                                                                                                | **25 tests**（workflow、subworkflow 与 local module）                                                                                                                                              |
 | GIAB 区域基准验证（NA12878/HG001 chr20，GIAB v4.2.1 高置信 BED，hap.py 0.3.15；历史预比对 BAM 入口已暂停） | SNP Recall 0.9948 / Precision 0.9922 / F1 0.9935；INDEL Recall 0.9875 / Precision 0.9900 / F1 0.9888；详见 [source/docs_backup/benchmark_na12878_chr20.md](source/docs_backup/benchmark_na12878_chr20.md) |
 
@@ -258,7 +243,6 @@ pixi run hooks           # prek 提交前检查
 pixi run nextflow-lint   # nextflow lint .
 pixi run nextflow-test   # 运行内部冒烟测试
 pixi run nf-test         # 全部 nf-test
-pixi run check-versions  # 对比 Pixi 与模块环境中的工具版本
 ```
 
 目录结构：

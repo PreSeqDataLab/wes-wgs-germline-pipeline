@@ -35,7 +35,7 @@ This document provides project-specific instructions and architectural context f
 - `bin/`：Python 临床层脚本（纯标准库）与 `parse_happy_summary.py`、`genome_bed.py` 等。
 - `conf/modules.config`、`conf/base.config`、`nextflow.config`：参数、资源、容器与输出配置。
 - `tests/`：pytest 单元测试与合成 fixtures；`examples/`、`scripts/`：示例与验证脚本。
-- `source/docs_backup/ENGINEERING_ROADMAP.md`：工程化差距分析与优化计划；`source/docs_backup/TOOL_VERSIONS.md`：Pixi 与模块容器版本基线对照；`scripts/check_tool_versions.py` 用于版本漂移检查。
+- `source/docs_backup/ENGINEERING_ROADMAP.md`：工程化差距分析与优化计划；`source/docs_backup/TOOL_VERSIONS.md`：Pixi 与模块容器版本基线对照。
 - `source/docs/`：VitePress 构建的《Computational Exome and Genome Analysis》中文精简库站点源码（本地维护，不纳入 Git）。
 - `source/docs_backup/`：原项目架构、方法、验证、基准、演示文档备份。
 - `test_data/`：本地测试数据（`raw_data/` 与 `results/`），不纳入 Git。
@@ -53,7 +53,6 @@ This document provides project-specific instructions and architectural context f
 - `pixi run nextflow-lint`：运行 `nextflow lint .`。
 - `pixi run nextflow-test`：运行合成数据解读层冒烟测试（`-profile test`）。
 - `pixi run nf-test`：运行 nf-test Nextflow 测试（workflow、local subworkflow 与 local module；CI 使用 `--ci` 检查快照）。
-- `pixi run check-versions`：对比 Pixi 与 nf-core 模块环境中的工具版本（`--strict` 检查新增漂移）。
 
 ### Code Style（代码风格）
 
