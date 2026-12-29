@@ -183,7 +183,7 @@
         "coverage_target_mean_depth": {
           "type": "number",
           "minimum": 0,
-          "description": "Minimum WES target mean depth (default 80)."
+          "description": "Minimum WES target mean depth (default 30)."
         },
         "coverage_target_breadth_20x": {
           "type": "number",

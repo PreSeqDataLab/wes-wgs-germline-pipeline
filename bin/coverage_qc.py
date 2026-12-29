@@ -22,7 +22,7 @@ from germline_common import open_text, parse_float, write_json  # noqa: E402
 
 DEFAULT_THRESHOLDS: dict[str, dict[str, float]] = {
     "wes": {
-        "target_mean_depth": 80.0,
+        "target_mean_depth": 30.0,
         "target_breadth_20x": 0.95,
         "target_breadth_30x": 0.80,
         "on_target_rate": 0.60,

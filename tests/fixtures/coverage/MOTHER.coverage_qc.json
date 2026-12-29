@@ -18,7 +18,7 @@
     "on_target_rate": 0.8
   },
   "thresholds": {
-    "target_mean_depth": 80.0,
+    "target_mean_depth": 30.0,
     "target_breadth_20x": 0.95,
     "target_breadth_30x": 0.8,
     "on_target_rate": 0.6,
@@ -28,7 +28,7 @@
     {
       "name": "target_mean_depth",
       "value": 110.2,
-      "threshold": 80.0,
+      "threshold": 30.0,
       "operator": ">=",
       "pass": true
     },

@@ -27,6 +27,7 @@ def test_wes_child_qc_passes(fixtures: Path, run_script, tmp_path: Path) -> None
     )
     payload = json.loads((outdir / "CHILD.coverage_qc.json").read_text())
     assert payload["status"] == "pass"
+    assert payload["thresholds"]["target_mean_depth"] == 30.0
     metrics = payload["metrics"]
     assert metrics["global_mean_depth"] == 112.3
     assert metrics["target_mean_depth"] == 118.5

@@ -347,8 +347,6 @@ def extract_annotation(info: dict[str, str | bool], csq_entry: dict[str, str], a
         "gnomad_af",
         "MAX_AF",
         "max_af",
-        "AF",
-        "af",
     ):
         val = info.get(key)
         if val is True:
@@ -356,6 +354,10 @@ def extract_annotation(info: dict[str, str | bool], csq_entry: dict[str, str], a
         parsed = parse_float(val)
         if parsed is not None:
             af_candidates.append(parsed)
+    # Note: bare INFO/AF is deliberately not used. GATK GenotypeGVCFs writes the
+    # cohort allele fraction there (e.g. 0.5 for a het), which is not a population
+    # frequency and would otherwise mark every variant as common. VEP CSQ AF is
+    # handled from csq_entry below.
     for key, val in csq_entry.items():
         if not val:
             continue

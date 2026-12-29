@@ -67,3 +67,13 @@ def test_extract_annotation_includes_transcript_fields() -> None:
     assert annotation["canonical"] == "yes"
     assert annotation["hgvsc"] == "c.5099A>G"
     assert annotation["hgvsp"] == "p.(Tyr1700Cys)"
+
+
+def test_extract_annotation_ignores_gatk_info_af_but_uses_vep_csq_af() -> None:
+    # GATK GenotypeGVCFs INFO/AF is the sample allele fraction, not a population frequency.
+    annotation = extract_annotation({"AF": "0.5"}, {}, "G")
+    assert annotation["gnomad_af"] is None
+
+    # VEP CSQ AF (population frequency) is still honoured.
+    annotation = extract_annotation({"AF": "0.5"}, {"AF": "0.002"}, "G")
+    assert annotation["gnomad_af"] == 0.002
